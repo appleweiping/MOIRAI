@@ -176,7 +176,7 @@ export function StageCard({ stage, index }) {
 
       {(stage.iterations != null || stage.converged != null || Array.isArray(stage.scores)) && (
         <div className="stage-verdict">
-          <span className="verdict-label">Refinement evidence</span>
+          <span className="verdict-label">Self-refine</span>
           <code>
             iterations={String(stage.iterations ?? '?')} · converged={String(stage.converged ?? '?')}
             {Array.isArray(stage.scores) ? ` · scores=${stage.scores.join(', ')}` : ''}
@@ -209,7 +209,7 @@ function AuditTrail({ trail }) {
   )
 }
 
-function RuntimeEvidence({ session }) {
+function RunDetails({ session }) {
   const providers = session.provider_health || []
   const metrics = session.metrics || {}
   const traces = session.model_call_traces || []
@@ -219,10 +219,10 @@ function RuntimeEvidence({ session }) {
   const selectedRoute = routing.selected_protocol || routing.tier || 'unknown'
 
   return (
-    <div className={`runtime-evidence ${session.degraded ? 'runtime-evidence--degraded' : ''}`}>
-      <div className="runtime-evidence-header">
-        <span className="runtime-evidence-title">Runtime Evidence</span>
-        <span className="runtime-evidence-state">{session.degraded ? 'degraded' : 'ready'}</span>
+    <div className={`run-details ${session.degraded ? 'run-details--degraded' : ''}`}>
+      <div className="run-details-header">
+        <span className="run-details-title">Run details</span>
+        <span className="run-details-state">{session.degraded ? 'degraded' : 'ready'}</span>
       </div>
 
       <div className="runtime-grid">
@@ -315,7 +315,7 @@ export default function ResultView({ session }) {
         </div>
       </div>
 
-      <RuntimeEvidence session={session} />
+      <RunDetails session={session} />
 
       {/* Final answer */}
       <div className="result-answer">

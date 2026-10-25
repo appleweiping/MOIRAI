@@ -4,7 +4,7 @@ import ResultView from './ResultView.jsx'
 import './ChatPane.css'
 
 const PROTOCOLS = [
-  { id: 'auto',       icon: '◇', label: 'Auto',       desc: 'Route by complexity with inspectable evidence' },
+  { id: 'auto',       icon: '◇', label: 'Auto',       desc: 'Picks a protocol by how hard the question is' },
   { id: 'council',    icon: '⚖', label: 'Council',    desc: 'All models → peer review → synthesis' },
   { id: 'debate',     icon: '⚔', label: 'Debate',     desc: 'Pro vs con → rebuttals → verdict' },
   { id: 'redteam',    icon: '🔴', label: 'Red Team',   desc: 'Defend → attack → improve' },

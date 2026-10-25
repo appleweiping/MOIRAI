@@ -180,7 +180,7 @@ def wrap(text: str, width: int = None, indent: str = "  ") -> str:
 
 # ── Protocol metadata ─────────────────────────────────────────────────────────
 PROTOCOLS = {
-    "auto": ("◇", BCYAN, "Route by complexity with inspectable evidence"),
+    "auto": ("◇", BCYAN, "Picks a protocol by how hard the question is"),
     "council": ("⚖", BBLUE, "All models → peer review → chairman synthesis"),
     "debate": ("⚔", BRED, "Pro vs con → rebuttals → judge verdict"),
     "redteam": ("🔴", BYELLOW, "Defend → attack → improve iteratively"),
@@ -332,7 +332,7 @@ def print_routing(routing: dict):
 def _print_stage_evidence(label: object, value: object, depth: int = 0) -> None:
     """Render bounded protocol-specific evidence without hiding schema variants."""
     if depth > 4:
-        print(f"    {c(str(label), DIM)}  {c('[nested evidence omitted]', BBLACK)}")
+        print(f"    {c(str(label), DIM)}  {c('[nested data omitted]', BBLACK)}")
         return
     safe_label = _sanitize_terminal_text(label)
     indent = "    " + "  " * depth

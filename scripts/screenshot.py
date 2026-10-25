@@ -4,7 +4,7 @@
     pip install playwright
     python scripts/screenshot.py http://127.0.0.1:8000
 
-Writes docs/screenshot.png (answer and runtime evidence) and
+Writes docs/screenshot.png (answer and run details) and
 docs/screenshot-stages.png (first opinions and peer review). It drives the
 locally installed Chrome (channel "chrome"), so no browser download is needed.
 """

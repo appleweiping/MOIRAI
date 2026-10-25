@@ -226,7 +226,7 @@ async def list_protocols():
         {
             "id": "auto",
             "name": "Auto",
-            "description": "Route by complexity with inspectable evidence",
+            "description": "Picks a protocol by how hard the question is",
         },
         {
             "id": "council",
