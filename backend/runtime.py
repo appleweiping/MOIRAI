@@ -122,7 +122,7 @@ def agentmemory_auth_headers(base_url: str, secret: str) -> dict[str, str]:
 
 
 def _public_detection_shadows(value: str) -> tuple[str, ...]:
-    """Return bounded normalized/URL-decoded views for fail-closed inspection."""
+    """Return the NFKC-normalized value and up to 8 URL-decoded forms of it for secret checks."""
     shadows: list[str] = []
     candidate = unicodedata.normalize("NFKC", value)
     for _ in range(8):
@@ -139,7 +139,7 @@ def _looks_like_high_entropy_secret(value: str) -> bool:
     for segment in re.split(r"[/.:_-]+", value):
         # Public model slugs normally carry semantic separators. A long opaque
         # alphanumeric segment is indistinguishable from common token material,
-        # so public observability fails closed regardless of character classes.
+        # so it is treated as a secret regardless of character classes.
         if len(segment) >= 32 and segment.isalnum():
             return True
     return False

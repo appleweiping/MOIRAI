@@ -330,7 +330,7 @@ def print_routing(routing: dict):
 
 
 def _print_stage_evidence(label: object, value: object, depth: int = 0) -> None:
-    """Render bounded protocol-specific evidence without hiding schema variants."""
+    """Print one protocol-specific stage field, recursing into nested values up to 4 levels."""
     if depth > 4:
         print(f"    {c(str(label), DIM)}  {c('[nested data omitted]', BBLACK)}")
         return

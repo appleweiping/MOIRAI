@@ -23,7 +23,7 @@ export default function App() {
       })
   }, [])
 
-  // Health check on mount and periodically so readiness evidence does not go stale.
+  // Health check on mount and periodically so the provider status stays current.
   useEffect(() => {
     refreshHealth()
     const timer = window.setInterval(refreshHealth, 30_000)

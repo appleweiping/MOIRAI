@@ -1,4 +1,4 @@
-"""Weiping Council orchestrator with honest runtime observability."""
+"""Runs a query through the chosen protocol and records routing, traces and warnings."""
 
 from __future__ import annotations
 
