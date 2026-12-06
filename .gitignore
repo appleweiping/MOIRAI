@@ -9,7 +9,6 @@ data/model_performance.json
 dist/
 .ruff_cache/
 .pytest_cache/
-eval/results/
 benchmarks/results/checkpoints/
 papers/*/*.aux
 papers/*/*.bbl
