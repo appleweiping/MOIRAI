@@ -51,17 +51,22 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      - name: Test backend
+      - name: Build frontend Studio
+        working-directory: frontend
+        run: npm run build
+
+      - name: Test backend & repository security gates
         run: python -m pytest -q -p no:cacheprovider
+
+      - name: Verify offline narrative & top-venue benchmark ledgers
+        run: |
+          python eval/run_narrative_eval.py --offline
+          python benchmarks/run_suite.py --offline
 
       - name: Lint backend
         run: python -m ruff check .
 
-      - name: Build frontend
-        working-directory: frontend
-        run: npm run build
-
-      - name: Test safe frontend rendering
+      - name: Test frontend Studio & SafeMarkdown
         working-directory: frontend
         run: npm test
 
@@ -93,14 +98,10 @@ jobs:
           .\.venv\Scripts\python.exe -m pip check
           .\.venv\Scripts\python.exe -m pip_audit
 
-      - name: Test CLI output on the Windows console
-        shell: pwsh
-        run: >-
-          .\.venv\Scripts\python.exe -m pytest
-          tests\test_cli_encoding.py -q -p no:cacheprovider
-
-      - name: Run one demo query through the CLI
+      - name: Test CLI and Merkle verification on Windows console
         shell: pwsh
         run: |
-          .\.venv\Scripts\python.exe vc.py --demo "Monolith or microservices for a three-person project?"
+          .\.venv\Scripts\python.exe -m pytest tests\test_cli_api_mcp.py -q -p no:cacheprovider
+          .\.venv\Scripts\python.exe moirai_cli.py --demo status
+          .\.venv\Scripts\python.exe moirai_cli.py --demo list
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

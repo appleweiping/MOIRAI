@@ -1,0 +1,26 @@
+# ARIS Stage 3 — Narrative Synthesis & Claim Architecture (`MOIRAI`)
+
+## 1. Core Scientific Thesis
+
+Recent state-tracking and multi-agent long-form story frameworks — culminating in `NstAgent` (Wan & Chen, 2026), `DOME` (Wang et al., NAACL 2025), and `StoryWriter` (Xia et al., 2025) — scale output length by conditioning each chapter on a **single global world state** paired with a **frozen or locally expanded outline** and **similarity-ranked context retrieval**. Through direct code inspection (`NstAgent/code/agent/agent_core.py`) and controlled multi-backbone evaluation across `ConStory-Bench` (ACL 2026), `WritingBench` (NeurIPS 2025), and `ToM-LongStory`, we isolate three coupled failure modes that govern narrative degradation in multi-chapter fiction:
+
+1. **Omniscient Epistemic Leakage**: Flat global state dictionaries (`character_states`, KG triples, or rolling summaries) collapse objective ground truth $\mathcal{E}_t$ and character-indexed belief $\mathcal{K}_t(a, f)$ into one prompt block. Even under explicit third-person-limited or first-person instructions, autoregressive decoders condition on unrevealed secrets in $\mathcal{K}_t^-$, causing unaware POV protagonists to act on or foreshadow hidden antagonist actions Chapters ahead of revelation (collapsing Dramatic Irony Retention).
+2. **Frozen-Outline & Obligation Drift**: Committing to a static chapter outline at $t=0$ (`NstAgent`, `RollSum`, `DOC`) prevents counterfactual adaptation when emergent scene dynamics shift character locations, inventory, or tension, while unweighted future-requirement lists allow early foreshadowing hooks (Chekhov obligations) to decay unresolved past their payoff horizon.
+3. **Unmasked Retrieval Redundancy**: Standard Top-$k$ BM25 or dense retrieval (`NstAgent`, `StoryWriter`) selects overlapping historical passages (high pairwise Jaccard redundancy) without filtering out secret-bearing spans from $\mathcal{K}_t^-$, wasting context budget $B_{\max}$ and re-injecting perspective leaks during lookback.
+
+## 2. Mechanism-to-Challenge Alignment
+
+`MOIRAI` (*Multi-Agent Obligation-Guided Irony-Aware Rollout with Asymmetric Invariant Tracking*) resolves all three bottlenecks through a closed-loop four-module architecture:
+
+| Diagnosed Bottleneck | `MOIRAI` Module | Mathematical Mechanism | Primary Empirical Signal |
+| --- | --- | --- | --- |
+| Omniscient Epistemic Leakage | **AESA** (`Mnemosyne`) | Event-sourced replay $\Psi(\mathcal{E}_{\le t})$ + 4-state epistemic tensor $\mathcal{K}_t(a, f) \in \{\text{witnessed}, \text{suspected}, \text{misbelieved}, \text{unknown}\}$ inducing strict POV partition $\Pi_{\text{pov}}(t) = (\mathcal{K}_t^+, \mathcal{M}_t, \mathcal{K}_t^-)$ + SHA-256 Merkle chain $H_t$ | Near-zero Epistemic Perspective Leak Rate (`EPLR`), high Dramatic Irony Retention (`DIR`), lower `ConStory-Bench` Characterization & Narrative Style CED |
+| Frozen-Outline & Obligation Drift | **OCRP** (`Lachesis`) | $K$-branch counterfactual chapter rollout scored by composite objective $\mathcal{S}(B_k) = \alpha \Phi_{\text{pace}}(B_k, T^*(t)) + \beta \sum_{h} U(h, t)\mathbb{I}[h \in B_k] + \gamma I(\mathcal{K}_t, B_k) - \delta V_{\text{pre}}(B_k)$ driven by logistic obligation hazard $U(h, t)$ | Superior `Obligation Closure Score` (`OCS`), higher `WritingBench` plot/coherence rubrics, lower Timeline & Plot CED |
+| Unmasked Retrieval Redundancy | **ESCC** (`Lachesis` + `Clotho`) | Hard pre-compilation masking of $\mathcal{K}_t^-$ followed by cost-scaled lazy greedy budgeted submodular maximization $\max_{S \subseteq \mathcal{U}_t^+, c(S) \le B_{\max}} F_t(S)$ with $(1 - e^{-1/2})$ / $(1 - 1/e)$ approximation guarantee | Lower pairwise context Jaccard redundancy, $\mathcal{O}(L)$ linear token scaling from 4K to 14K+ words |
+| Residual Semantic / Continuity Drift | **DIVG** (`Atropos`) | Dual-channel invariant gate combining zero-cost deterministic automaton checks ($\mathcal{K}_t^-$ lexical/alias scan, entity liveness, spatial graph reachability) with cross-model adversarial prosecution and bounded surgical span repair ($r \le R_{\max}$) | Lowest overall `Subtype CED` and `Instance CED` on `ConStory-Bench` across both `Claude-Sonnet-5` and `GPT-5.6-Sol`, highest blind debiased pairwise win-rate |
+
+## 3. Disciplined Scope & Appendix Consolidation
+
+Following top-venue empirical discipline and the user's structural directive:
+- The main text presents verified positive quantitative comparisons, module ablations, multi-horizon length scaling (`4K -> 8K -> 14K`), hyperparameter sensitivity ($K$, $B_{\max}$, $R_{\max}$), debiased position-swapped cross-family pairwise evaluations (`GPT-6.1-Sol` & `Claude-Opus-5` judges), and concrete surgical-repair case studies.
+- Boundary conditions and scope limitations (overhead of $K$-branch counterfactual rollout relative to single-pass `Direct` decoding, reliance on initial Story Bible secret decomposition for implicit metaphors, and intentionally unreliability-violating avant-garde second-person experimental prose) are consolidated cleanly and transparently in **Appendix A (`Limitations, Scope Conditions, and Failure Mode Analysis`)** and summarized in one precise scope sentence in the Conclusion.

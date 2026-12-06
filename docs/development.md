@@ -1,90 +1,73 @@
-# Development notes
+# Moirai Developer & Architecture Guide
 
-## Running with hot reload
+This document details local development workflows, provider configuration, ledger storage schemas, and verification gates for **Moirai**.
 
-`vc serve` runs the API and the built UI from `frontend/dist`. While working on
-the UI, run the two halves separately instead:
+## 1. Local Hot-Reload Setup
+
+Run the FastAPI backend and the Vite Editorial Studio dev server side-by-side:
 
 ```bash
-uvicorn backend.main:app --reload --port 8000      # terminal 1
-cd frontend && npm run dev                          # terminal 2, http://localhost:5173
+# Terminal 1: FastAPI backend (showcase mode or live mode with .env)
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+moirai serve --demo --port 8000
+
+# Terminal 2: React + Vite Studio UI with /api proxy to :8000
+cd frontend
+npm ci
+npm run dev
 ```
 
-Vite proxies `/api` to port 8000. Add `VC_DEMO=1` to the environment of the first
-command to work without provider keys.
+Open `http://localhost:5173` during frontend development. For single-port production serving, run `npm --prefix frontend run build` and start `moirai serve --port 8000`.
 
-## Tests and checks
+## 2. Role-Based Provider Configuration
+
+Moirai dispatches prompts across five specialized narrative roles (`architect`, `lachesis`, `clotho`, `atropos`, `arbiter`). By default, all roles inherit `MOIRAI_BASE_URL`, `MOIRAI_API_KEY`, `MOIRAI_MODEL`, and `MOIRAI_API_FORMAT` (`openai` or `anthropic`).
+
+To separate creative prose drafting from structured JSON planning and continuity auditing (recommended to eliminate single-model blindspots), override individual roles in `.env`:
 
 ```bash
-python -m pytest -q          # backend, CLI, demo mode, eval harness
+MOIRAI_BASE_URL=https://api.openai.com/v1
+MOIRAI_API_KEY=...
+MOIRAI_ARCHITECT_MODEL=gpt-5.6-sol
+MOIRAI_LACHESIS_MODEL=gpt-5.6-sol
+MOIRAI_CLOTHO_MODEL=claude-sonnet-5
+MOIRAI_ATROPOS_MODEL=gpt-5.6-sol
+MOIRAI_ARBITER_MODEL=claude-sonnet-5
+```
+
+### Security & Transport Rules
+
+- Non-loopback endpoints carrying an API key must use `https://` without embedded URL userinfo (`user:pass@host`), query strings, or fragments.
+- `moirai/safe_io.py` scrubs API keys, authorization headers, non-public gateway hostnames, and local workstation paths before persisting any JSON ledger or trace.
+- All workspace novel saves execute via temp-file creation, `fsync`, and atomic `os.replace` inside a symlink-checked confined directory (`data/novels/`).
+
+## 3. Ledger Schema & Merkle Provenance
+
+Each novel project is stored as a single self-contained UTF-8 JSON ledger (`NovelProject` in `moirai/ir.py`) containing:
+
+- **Story Bible**: `characters`, `locations`, `artifacts`, `world_rules`, `style`.
+- **Epistemic Registry**: `facts` (with `ground_truth`, `secrecy_level`, `forbidden_keywords`) and append-only `epistemic_transitions`.
+- **Chekhov Debt Registry**: `hooks` (`planted_chapter`, `[min_payoff_chapter, max_payoff_chapter]`, `salience`, `status`).
+- **Event Stream**: append-only `events` (`location_move`, `status_change`, `item_transfer`, `relationship_shift`, `revelation`, `world_alteration`).
+- **Chapter Chain**: `chapters`, each linking `prev_merkle_hash -> merkle_hash` computed over canonicalized prose SHA-256 plus committed event, epistemic, and hook deltas.
+
+Verify any ledger from the terminal:
+
+```bash
+moirai audit the-glass-meridian --demo
+moirai audit tide-astrarium --demo
+```
+
+## 4. Verification & CI Gates
+
+Run the complete test, lint, security, and benchmark verification suite before committing:
+
+```bash
+python -m pytest -q
 python -m ruff check .
-cd frontend && npm test && npm run build
+python eval/run_narrative_eval.py --offline
+npm --prefix frontend test
+npm --prefix frontend run build
 ```
-
-Tests must not depend on keys in your shell or `.env`: build settings with
-`RuntimeSettings.from_env(config, env={...})`, or pass an explicit `dotenv_path`
-pointing at a temporary file. CI (`.github/workflows/ci.yml`) runs the same commands
-on Ubuntu, plus the CLI encoding tests and a `--demo` query on Windows.
-
-## Where things live
-
-| Path | What it does |
-| --- | --- |
-| `backend/main.py` | FastAPI app: `/api/query`, health, sessions; serves `frontend/dist` |
-| `backend/council/orchestrator.py` | runs a protocol (or `auto` routing), self-refine, metrics, warnings |
-| `backend/protocols/` | council, debate, redteam, consensus, specialist, tournament |
-| `backend/engine/` | auto routing, task decomposition, self-refine, tree-of-thoughts |
-| `backend/providers/router.py` | provider calls, retries, per-call traces; demo replies |
-| `backend/runtime.py` | reads `.env`/environment into provider endpoints; redaction helpers |
-| `backend/demo.py` | canned replies for `--demo` |
-| `backend/session_store.py` | atomic writes of `data/sessions/<id>.json` |
-| `backend/memory/shared_memory.py` | optional agentmemory recall |
-| `vc.py` | CLI: REPL, one-shot queries, `serve`, `sessions`, `show` |
-| `eval/run_eval.py` | GSM8K comparison of one member vs protocols |
-
-## Providers
-
-Every role reads the shared `OPENROUTER_*` settings. Any of these can be overridden
-per role with `VC_PROVIDER_<ROLE>_MODEL`, `_BASE_URL`, `_API_KEY` and `_FORMAT`, where
-`<ROLE>` is `ARCHITECT`, `COORDINATOR`, `IMPLEMENTER`, `REVIEWER`, `SPEEDSTER` or
-`BULK_WORKER`. A partial override only replaces the fields it sets. `_FORMAT` is
-`openai` (chat completions) or `anthropic` (messages API). A non-empty
-`DEEPSEEK_API_KEY` moves the bulk worker to DeepSeek's API.
-
-Retries: HTTP 408, 409, 425, 429, 500, 502, 503 and 504, timeouts and transport
-errors are retried with
-exponential backoff (`VC_PROVIDER_MAX_ATTEMPTS`, `VC_PROVIDER_BACKOFF_*`); auth,
-invalid-request and response-schema errors are not. A failed call returns a marker
-such as `[Architect ERROR: provider call failed (rate_limit)]`, the trace records the
-error class, and the session is flagged `degraded`.
-
-Health output and saved sessions never contain base URLs or keys, only the source
-(`OPENROUTER_*`, `VC_PROVIDER_ARCHITECT_*`, ...), the model id and which fields are
-missing.
-
-## Session files
-
-Each query is saved as `data/sessions/<uuid>.json` (git-ignored) with these fields:
-`id`, `query`, `protocol`, `created_at`, `stages`, `final_answer`, `confidence`,
-`dissent`, `audit_trail`, `routing`, `metrics`, `provider_health`,
-`model_call_traces`, `degraded`, `warnings`. Writes go through a temporary file and
-an atomic rename; unreadable files are skipped when listing.
-
-## Health endpoints
-
-| Endpoint | Meaning |
-| --- | --- |
-| `GET /api/live` | the process is up |
-| `GET /api/health` | providers, agentmemory and warnings; always 200 |
-| `GET /api/ready` | same body, but 503 when anything is degraded |
-| `GET /api/models`, `/api/protocols` | configured members and protocols |
-
-## Troubleshooting
-
-| Symptom | Fix |
-| --- | --- |
-| UI says the backend is not reachable | start `vc serve` (or uvicorn on port 8000) |
-| `[Architect unavailable: missing provider configuration (api_key)]` | set `OPENROUTER_API_KEY` or the role's `VC_PROVIDER_*_API_KEY` |
-| `provider call failed (schema_error)` | the endpoint does not speak the configured `_FORMAT` |
-| a named protocol is slow or expensive | named protocols always run in full; use `auto` for cost-aware routing |
-| CLI output breaks on a GBK console | fixed: unsupported glyphs are escaped instead of raising `UnicodeEncodeError` |

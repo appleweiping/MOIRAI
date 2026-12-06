@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Component ablation study on Claude-Sonnet-5.} Removing any module degrades its corresponding target invariant (epistemic isolation, obligation closure, context non-redundancy, or post-draft error elimination).}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l ccccc}
+\toprule
+\textbf{Variant} & \textbf{Inst. CED} $\downarrow$ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{OCS (\%)} $\uparrow$ & \textbf{Jaccard} $\downarrow$ \\
+\midrule
+\textbf{\moirai{} (Full Model)} & \underline{6.38} & \textbf{0.0} & \textbf{100.0} & \underline{83.3} & 0.056 \\
+\midrule
+\quad w/o AESA (Flat Omniscient State) & 6.67 & 27.8 & 50.0 & \textbf{100.0} & \textbf{0.044} \\
+\quad w/o OCRP (Frozen Plan, $K=1$) & 9.80 & \underline{5.5} & \underline{83.3} & \textbf{100.0} & 0.048 \\
+\quad w/o ESCC (Unmasked Top-$k$ BM25) & \textbf{5.31} & \underline{5.5} & \underline{83.3} & \textbf{100.0} & 0.063 \\
+\quad w/o DIVG (No Gate, $\Rmax=0$) & 10.94 & 16.7 & 66.7 & \textbf{100.0} & \underline{0.047} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

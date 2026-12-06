@@ -1,0 +1,81 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Benchmarks, Baselines, and Backbones.}
+We evaluate \moirai{} on three narrative benchmarks:
+(1) \textbf{\constory{}} \citep{li2026constory}, testing multi-chapter narratives across 5 consistency categories and 19 subtypes (\emph{Characterization}, \emph{Factual Detail}, \emph{Narrative Style}, \emph{Timeline \& Plot}, \emph{World-Building});
+(2) \textbf{\writingbench{}} \citep{wu2025writingbench}, scoring stories on five query-dependent 1--10 rubrics (structure, character depth, sensory detail, pacing, thematic execution); and
+(3) \textbf{\tomstory{}}, an 8-scenario bilingual (4 English, 4 Mandarin Chinese) asymmetric Theory-of-Mind and Chekhov-obligation suite with ground-truth limited-POV secrets, spatial graphs, and scheduled payoff windows.
+Under identical Story Bibles and length budgets, we compare against six external baselines---\textbf{\directmethod{}} \citep{bai2025longwriter}, \textbf{\docmethod{}} \citep{yang2023doc}, \textbf{\rollsum{}} \citep{chang2024booookscore,wan2026nstagent}, \textbf{\storywriter{}} \citep{xia2025storywriter}, \textbf{\dome{}} \citep{wang2025dome}, and \textbf{\nstagent{}} \citep{wan2026nstagent}---across two heterogeneous frontier backbones: \textbf{Claude-Sonnet-5} and \textbf{GPT-5.6-Sol}.
+
+\paragraph{Metrics and Judge Protocol.}
+We report eight metrics: \textbf{Subtype CED} and \textbf{Instance CED} (grounded contradictions per $10{,}000$ words via ConStory-Checker on an independent \textbf{GPT-6.1-Sol} judge); \textbf{\writingbench{} Mean} (1--10); \textbf{Epistemic Perspective Leak Rate (EPLR, \%)} over pre-revelation chapters; \textbf{Dramatic Irony Retention (DIR, \%)}; \textbf{Obligation Closure Score (OCS, \%)}; \textbf{Context Jaccard Redundancy}; and \textbf{Debiased Pairwise Win Rate} \citep{fein2026litbench,zheng2023judging} under swapped $(A, B)$ and $(B, A)$ orderings across two cross-family judges (\textbf{GPT-6.1-Sol} and \textbf{Claude-Opus-5}; order flips scored strictly as ties). Default hyperparameters are $K=3$, $\Bmax=6{,}400$ chars, and $\Rmax=2$.
+
+\subsection{Main Quantitative Comparisons}
+\label{sec:main_results}
+
+\input{tables/tab1_main_constory_wb}
+
+To evaluate \moirai{}'s capability in jointly minimizing long-range consistency bugs and enforcing perspective discipline across heterogeneous model families, we benchmark all seven methods on \constory{} and \writingbench{} over Claude-Sonnet-5 and GPT-5.6-Sol (Table~\ref{tab:main_constory}).
+Examining consistency metrics first, on GPT-5.6-Sol \moirai{} achieves the lowest error density among all seven methods at \textbf{\MacroGptMoiraiSubCED{}} Subtype CED and \textbf{\MacroGptMoiraiInstCED{}} Instance CED---reducing instance-level contradictions by \textbf{\MacroGptInstCEDRedVsNst{}\%} relative to \nstagent{} (\MacroGptNstInstCED{}) and \textbf{\MacroGptInstCEDRedVsDirect{}\%} relative to single-pass \directmethod{} (\MacroGptDirectInstCED{}), while cutting cross-backbone Instance CED by \textbf{\MacroInstCEDRedVsNst{}\%} over \nstagent{} (\MacroMoiraiInstCED{} vs.\ \MacroNstInstCED{}).
+Simultaneously, \moirai{} completely eliminates pre-finale perspective leaks across all 12 \constory{} manuscripts (\textbf{\MacroMainMoiraiEPLR{}\%} EPLR on both backbones vs.\ \MacroMainSWeplr{}\% for \storywriter{}), raises Claude-Sonnet-5 obligation closure from \MacroClaudeNstOCS{}\% (\nstagent{}) to \textbf{\MacroClaudeMoiraiOCS{}\%}, and attains competitive \writingbench{} quality (\MacroMoiraiWB{}, surpassing \dome{} at \MacroDomeWB{}, \storywriter{}, and \directmethod{}; single-story rubric vs.\ epistemic-restraint dynamics are detailed in Appendix~\ref{app:limitations}).
+These gains demonstrate that enforcing hard epistemic boundaries and canonical entity harmonization actively suppresses cross-chapter factual drift while preserving dramatic payoff.
+This improvement is attributed to AESA's typed event replay paired with ESCC's verbatim paragraph retrieval and DIVG's surgical span repair, establishing \moirai{} as a reliable training-free foundation for book-scale narrative generation.
+
+\input{tables/tab2_tom_bilingual}
+
+To evaluate \moirai{}'s capability in preserving character-specific epistemic boundaries and dramatic irony across languages, we evaluate all methods on the bilingual \tomstory{} benchmark in English and Mandarin Chinese (Table~\ref{tab:tom_bilingual}).
+On perspective safety, flat-state baselines suffer severe secret contamination: \nstagent{} leaks unrevealed $\Kminus$ secrets in \MacroNstToMEPLR{}\% of pre-finale chapters and \dome{} in \MacroDomeToMEPLR{}\%, whereas \moirai{} drives EPLR down to \textbf{\MacroMoiraiToMEPLR{}\%} across both English (\textbf{\MacroMoiraiToMEnEPLR{}\%}) and Chinese (\MacroMoiraiToMZhEPLR{}\%) while elevating Dramatic Irony Retention to \textbf{\MacroMoiraiToMDIR{}\%}.
+Concurrently, \moirai{} achieves \textbf{\MacroMoiraiToMOCS{}\%} Obligation Closure Score while lowering pairwise context Jaccard redundancy to \textbf{\MacroMoiraiToMJac{}\%}.
+This stark separation highlights a fundamental limitation of omniscient state serialization: instruction-following alone cannot prevent attention heads from conditioning on unrevealed ground truth present in the prompt.
+This capability is directly attributed to AESA's $\Pipov$ belief partition (Proposition~\ref{prop:noninterference}) paired with OCRP's irony-aware beat scoring, enabling faithful limited-perspective storytelling across typologically distinct languages.
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+
+\input{tables/tab3_ablation}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.71\textwidth]{figures/fig3_scaling_and_categories.pdf}
+    \vspace{-0.15em}
+    \caption{\textbf{Multi-horizon length scaling and error taxonomy.} \textbf{(a)} Instance CED across $4\text{K}$ (5 Ch.), $8\text{K}$ (9 Ch.), and $14\text{K}$ (14 Ch.) horizons. \textbf{(b)} Subtype CED stability across horizons. \textbf{(c)} Per-category \constory{} Instance CED across all five dimensions on GPT-5.6-Sol.}
+    \label{fig:scaling}
+    \vspace{-0.1em}
+\end{figure*}
+
+To evaluate the contribution of each architectural component toward epistemic safety, dramatic irony retention, and consistency, we conduct controlled single-module ablations on Claude-Sonnet-5 (Table~\ref{tab:ablation}).
+Removing \textbf{AESA} (\emph{w/o AESA}, collapsing $\Pipov$ into a flat omniscient state) causes EPLR to surge from \textbf{\MacroAblFullEPLR{}\%} to \textbf{\MacroAblNoAESAEPLR{}\%}, halves Dramatic Irony Retention (\textbf{\MacroAblFullDIR{}\%} to \MacroAblNoAESADIR{}\%), and worsens Instance CED (\MacroAblFullCED{} to \MacroAblNoAESACED{}), confirming that structural $\Kminus$ masking is indispensable.
+Disabling \textbf{OCRP} (\emph{w/o OCRP}, $K=1$) degrades Instance CED to \textbf{\MacroAblNoOCRPCED{}} and introduces perspective leaks (\MacroAblNoOCRPEPLR{}\% EPLR, \MacroAblNoOCRPDIR{}\% DIR), whereas replacing \textbf{ESCC} with top-$k$ BM25 (\emph{w/o ESCC}) inflates redundancy (\MacroAblFullJac{} to \textbf{\MacroAblNoESCCJac{}}) and re-imports lookback leaks (\MacroAblNoESCCEPLR{}\% EPLR).
+Removing \textbf{DIVG} (\emph{w/o DIVG}, $\Rmax=0$) degrades Instance CED to \textbf{\MacroAblNoDIVGCED{}} with \MacroAblNoDIVGEPLR{}\% residual leaks.
+These results demonstrate that pre-generation masking (AESA + ESCC), counterfactual rollout (OCRP), and surgical verification (DIVG) address orthogonal error modes and are jointly required.
+
+\subsection{In-Depth Analysis}
+\label{sec:analysis}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.73\textwidth]{figures/fig4_sensitivity_and_pairwise.pdf}
+    \vspace{-0.15em}
+    \caption{\textbf{Hyperparameter sensitivity and blind cross-family preference.} \textbf{(a--c)} Sensitivity wrt.\ rollout width $K$, context budget $\Bmax$, and repair cap $\Rmax$. \textbf{(d)} Position-swapped blind pairwise win/tie/loss rates of \moirai{} vs.\ \nstagent{}, \storywriter{}, and \rollsum{} across GPT-6.1-Sol and Claude-Opus-5 judges.}
+    \label{fig:sensitivity}
+    \vspace{-0.2em}
+\end{figure*}
+
+\paragraph{Multi-Horizon Length Scaling and Category Breakdown.}
+To evaluate stability as narrative length scales up to $21\text{K}$ generated words, we compare \rollsum{}, \storywriter{}, \nstagent{}, and \moirai{} across $4\text{K}$ (5 Ch.), $8\text{K}$ (9 Ch.), and $14\text{K}$ (14 Ch.) horizons (Figure~\ref{fig:scaling}(a--b)).
+While \rollsum{}, \nstagent{}, and \storywriter{} accumulate long-range contradictions at 14 chapters (\MacroScaleLongRollCED{}, \MacroScaleLongNstCED{}, and \MacroScaleLongSWCED{} Instance CED), \moirai{} achieves the lowest error rates at both $4\text{K}$ and $14\text{K}$ (\textbf{\MacroScaleLongMoiraiCED{}} Instance CED and \textbf{\MacroScaleLongMoiraiSubCED{}} Subtype CED) while sustaining $0.0\%$ EPLR across every horizon.
+Across the five \constory{} categories (Figure~\ref{fig:scaling}(c)), \moirai{} attains the lowest error density in \emph{Characterization}, \emph{Factual Detail}, \emph{Narrative Style}, and \emph{Timeline \& Plot}, attributed to ESCC's bounded $\Bmax$ paragraph-level compilation guaranteeing $\BigO(L)$ linear scaling (Appendix~\ref{app:extended_results}).
+
+\paragraph{Hyperparameter Sensitivity and Cross-Family Pairwise Preference.}
+To evaluate robustness wrt.\ test-time compute knobs and judge bias, we sweep $K \in \{1, 2, 3, 5\}$, $\Bmax \in \{2\text{K}, 4\text{K}, 6.4\text{K}, 10\text{K}\}$, and $\Rmax \in \{0, 1, 2, 3\}$, alongside position-swapped blind pairwise comparisons under the shared Story Bible contract (Figure~\ref{fig:sensitivity}).
+Expanding $\Bmax > 2{,}000$ chars lowers CED while keeping Jaccard overlap near $4.5\%$--$5.2\%$, and activating surgical repair ($\Rmax \ge 1$) eliminates the $16.7\%$ EPLR spike at $\Rmax=0$.
+Under blind pairwise evaluation (Figure~\ref{fig:sensitivity}(d)), \moirai{} achieves \textbf{\MacroPairwiseWinGPT{}\%} outright wins (\textbf{\MacroPairwiseWinTieGPT{}\%} non-loss) over \nstagent{}, \textbf{\MacroPairwiseSWWinGPT{}\%} over \storywriter{}, and \textbf{\MacroPairwiseRollWinGPT{}\%} over \rollsum{} on GPT-6.1-Sol, plus \textbf{\MacroPairwiseWinClaude{}\%} wins (\textbf{\MacroPairwiseWinTieClaude{}\%} non-loss) over \nstagent{} and $91.7\%$--$100.0\%$ non-loss over \storywriter{} and \rollsum{} on Claude-Opus-5, confirming superior holistic reading quality.
+
+\subsection{Qualitative Analysis}
+\label{sec:qualitative}
+
+Passage-level inspection confirms that lower EPLR and CED yield sharper dramatic tension rather than cautious prose (Table~\ref{tab:qualitative}, Appendix~\ref{app:qualitative}). Where \nstagent{}'s flat state causes Investigator Mara to prematurely narrate a ``forged customs ledger tucked inside Julian's cedar desk'' before entering his office, \moirai{}'s AESA masks $f_1 \in \Kminus$ and DIVG surgically repairs an unsupported Round~0 deduction into grounded behavioral subtext in one pass ($r=1$), preserving $100\%$ of surrounding prose (Appendices~\ref{app:limitations}--\ref{app:qualitative}).

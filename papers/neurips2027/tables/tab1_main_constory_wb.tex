@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Main quantitative comparison on \constory{} and \writingbench{} across heterogeneous backbones.} Sub.\ CED ($\downarrow$) and Inst.\ CED ($\downarrow$) measure grounded contradictions per $10{,}000$ words; EPLR ($\downarrow$, \%) measures pre-finale $\Kminus$ secret leaks; WB ($\uparrow$) denotes the 5-rubric \writingbench{} score (1--10); OCS ($\uparrow$, \%) measures Chekhov obligation closure. \textbf{Bold} marks best; \underline{underline} marks second best.}
+\label{tab:main_constory}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l ccccc ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c}{\textbf{Claude-Sonnet-5 Backbone}} & \multicolumn{5}{c}{\textbf{GPT-5.6-Sol Backbone}} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-11}
+ & \textbf{Sub. CED} $\downarrow$ & \textbf{Inst. CED} $\downarrow$ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{WB} $\uparrow$ & \textbf{OCS (\%)} $\uparrow$ & \textbf{Sub. CED} $\downarrow$ & \textbf{Inst. CED} $\downarrow$ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{WB} $\uparrow$ & \textbf{OCS (\%)} $\uparrow$ \\
+\midrule
+\directmethod{} & \textbf{7.23} & \textbf{7.42} & 20.8 & 3.63 & 41.7 & \underline{3.50} & \underline{5.28} & \textbf{0.0} & \textbf{6.60} & 83.3 \\
+\docmethod{} & \underline{7.48} & \underline{9.94} & 41.7 & 4.53 & \textbf{91.7} & 6.26 & 6.59 & \textbf{0.0} & \underline{6.37} & \textbf{100.0} \\
+\rollsum{} & 8.60 & 11.34 & 20.8 & \underline{4.70} & 50.0 & 7.03 & 8.44 & \textbf{0.0} & 6.23 & \textbf{100.0} \\
+\storywriter{} & 10.70 & 14.15 & 50.0 & 4.47 & \textbf{91.7} & 5.83 & 6.58 & \underline{4.2} & 6.00 & \textbf{100.0} \\
+\dome{} & 12.35 & 14.16 & 25.0 & 4.40 & \underline{83.3} & 7.15 & 8.53 & \textbf{0.0} & 6.20 & 83.3 \\
+\nstagent{} & 9.27 & 13.78 & \underline{8.3} & \textbf{5.13} & 58.3 & 6.43 & 7.36 & \underline{4.2} & \textbf{6.60} & \underline{91.7} \\
+\midrule
+\textbf{\moirai{} (Ours)} & 9.87 & 13.81 & \textbf{0.0} & \underline{4.70} & \underline{83.3} & \textbf{3.46} & \textbf{4.07} & \textbf{0.0} & 6.13 & 66.7 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,23 +1,10 @@
 # Changelog
 
-## 2.5.0
+## 3.0.0 — Moirai Ground-Up Narrative Engine & Studio Overhaul
 
-- `--demo` / `VC_DEMO=1`: canned replies instead of model calls, for trying the UI and
-  CLI without a key.
-- `vc serve` runs the API and the built UI on one port on any OS; `start.cmd` is gone.
-- Council members are named after their roles (Architect, Reviewer, ...) rather than
-  commercial model names.
-- agentmemory recall is off unless `AGENTMEMORY_URL` is set.
-- `eval/run_eval.py`: GSM8K comparison of one member against the protocols.
-
-## 2.4
-
-- Named protocols run exactly as selected; cost-aware routing only under `auto`, with
-  the routing decision stored in each session.
-- Retries only for transient provider errors; atomic session writes; `/api/live`,
-  `/api/health` and `/api/ready`.
-
-## 2.3
-
-- Provider keys come only from the environment or the project `.env`.
-- Per-call traces, provider readiness and a `degraded` flag in every result.
+- Replaced the legacy multi-LLM deliberation prototype with **Moirai**, an epistemic-constrained autonomous long-form novel engine and editorial studio.
+- **Mnemosyne Ledger (`moirai/mnemosyne.py`)**: Added append-only `WorldEvent` replay, bipartite character-by-secret epistemic belief matrix $K_t(a, f)$ (`unknown`, `suspected`, `witnessed`, `misbelieved`), dramatic irony detector, logistic Chekhov foreshadowing urgency $U(h, c)$, and SHA-256 Merkle chapter chaining.
+- **Lachesis Planner (`moirai/lachesis.py`)**: Added counterfactual multi-branch plot sandbox scored on pacing alignment $T^*(c)$, foreshadowing debt relief, dramatic irony gain, and deterministic canon precheck, paired with a POV-safe submodular context compiler.
+- **Clotho Weaver (`moirai/clotho.py`)**: Added beat choreography, strict third-person-limited bilingual (`en`/`zh`) prose synthesis, surgical revision mode, and sentence-burstiness / anti-cliché analysis.
+- **Atropos Gate (`moirai/atropos.py`)**: Added hybrid deterministic + semantic continuity, perspective-leak, deceased-actor, world-rule, and stock-phrase verification prior to atomic Saga chapter commits.
+- **Editorial Studio, CLI & MCP (`frontend/`, `moirai/cli.py`, `moirai/mcp_server.py`)**: Shipped archival light/dark bilingual React Studio, unified `moirai` CLI, zero-dependency JSON-RPC 2.0 Stdio MCP server, two pre-compiled bilingual 4-chapter showcase novels, and empirical narrative consistency benchmarks.

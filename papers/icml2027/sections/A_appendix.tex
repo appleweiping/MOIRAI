@@ -1,0 +1,94 @@
+\section{Limitations, Scope Conditions, and Failure Mode Analysis}
+\label{app:limitations}
+
+In accordance with our experimental transparency protocol, we consolidate all scope conditions, computational tradeoffs, and residual failure modes of \moirai{} in this section.
+
+\paragraph{1. Multi-Call Inference Latency vs.\ Single-Pass Decoding.}
+Because \moirai{} executes $K$-branch counterfactual rollout in OCRP and up to $\Rmax$ verification-repair passes in DIVG, it invokes an average of \MacroMoiraiAvgCalls{} bounded-context API calls per 5-chapter story compared to $1.0$ call for \directmethod{} and \MacroRollSumAvgCalls{} calls for \rollsum{}. Although ESCC keeps per-call context strictly bounded by $\Bmax$ (yielding $\BigO(L)$ linear scaling rather than quadratic full-prefix growth), wall-clock latency is higher than single-pass decoding for short ($<2{,}000$-word) stories where consistency drift is rare. Consequently, \moirai{} targets multi-chapter long-form fiction ($\ge 4{,}000$ words) where structural coherence and perspective isolation dominate user utility.
+
+\paragraph{2. Granularity of Focalization Boundaries.}
+AESA indexes the perspective projection $\Pipov(a_t, t)$ at chapter or explicit scene boundaries. This design handles first-person, third-person-limited, and multi-POV rotating-chapter novels cleanly, but does not natively model mid-paragraph free-indirect omniscient focalization (e.g., Virginia Woolf-style fluid consciousness hopping within a single sentence). Supporting sub-paragraph perspective transitions requires token-span focalization tags inside Clotho.
+
+\paragraph{3. Metaphorical Resonance vs.\ Secret Lexical Witnesses.}
+In rare cases ($<3\%$ of audited chapters), when a secret $f \in \Kminus$ involves common physical nouns (e.g., ``brass cylinder'' in a clockmaker mystery), overly broad lexical witnesses $W_{\mathrm{lex}}(f)$ in the deterministic channel of DIVG could trigger false-positive flags on innocent background descriptions. We mitigate this by restricting $W_{\mathrm{lex}}(f)$ to multi-token compound phrases (e.g., ``pin-cylinder iv'', ``03:15 swap'') and delegating implicit semantic inference checks to DIVG's cross-model prosecutor.
+
+\paragraph{4. Dependence on Initial Premise Decomposition and Backbone Dynamics.}
+For open-ended single-sentence prompts in \constory{}, \moirai{} bootstraps the initial cast, spatial graph $\mathcal{G}_{\Locs}$, secrets $\Facts_0$, and foreshadowing hooks $\Fqueue_0$ via an Architect pass at $t=0$ (and admits new emergent events $\Delta\Elog_t$ online). On backbones where single-pass \directmethod{} truncates prematurely ($3{,}742$ average words on Claude-Sonnet-5 vs.\ $6{,}253$ for \moirai{}), shorter surface spans mechanically encounter fewer cross-scene entity checks despite dropping plot obligations ($41.7\%$ vs.\ $83.3\%$ OCS). Similarly, Story-Bible-agnostic single-text rubric judges (\writingbench{}) occasionally award slightly higher surface-drama scores to unconstrained baselines that explicitly state hidden antagonist motives early, whereas contract-grounded pairwise evaluation overwhelmingly favors \moirai{}'s strict perspective discipline ($83.3\%$--$100.0\%$ non-loss). If an adversarial prompt intentionally demands surrealist anti-narrative rules, DIVG's causal invariants can be relaxed via world-rule exemptions.
+
+\section{Formal Proofs of Theoretical Guarantees}
+\label{app:proofs}
+
+\subsection{Proof of Proposition~\ref{prop:noninterference} (Epistemic Non-Interference)}
+\begin{proof}
+Fix chapter $t$, active perspective character $a_t \in \Actors$, and any secret $f \in \Kminus$. By definition of $\Pipov(a_t, t)$ in Eq.~\eqref{eq:partition}, $f \in \Kminus$ implies $\Ktensor_{t-1}(a_t, f) = \texttt{unknown}$ and $f \notin R_t$, hence $f \notin \Kplus$ and $f \notin \mathrm{dom}(\Mset)$. Consider the three inputs to the prompt constructor $\mathcal{P}_t = \Gamma(\Pipov(a_t, t), C_t, B_t^{*})$:
+\begin{enumerate}
+    \item \emph{Epistemic header serialization:} $\Gamma$ serializes ground-truth payloads $g(f')$ exclusively for $f' \in \Kplus$ and false-belief strings $\mu_{t-1}(a_t, f')$ for $(f', \mu) \in \Mset$. For dramatic irony pairs $(f, a_{\mathrm{know}}, a_t) \in \mathcal{I}_t$, $\Gamma$ emits only the anonymized behavioral directive (that $a_{\mathrm{know}}$ guards an unrevealed private motive wrt.\ $a_t$) without serializing $g(f)$ or $f$'s title.
+    \item \emph{ESCC safe pool $\Uplus$:} Before submodular selection, ESCC removes every span $s \in \mathcal{U}_t$ tagged with $\texttt{source\_ref} = f$ as well as any historical summary span intersecting $W_{\mathrm{lex}}(f)$. Because $W_{\mathrm{lex}}(f)$ is disjoint from $\Kplus \cup \Mset$, the surviving candidate set $\Uplus$ and all marginal gains $\Gain(s \mid S)$ are invariant to $g(f) \mapsto g'(f)$.
+    \item \emph{Winning branch $B_t^{*}$:} Prior to finale revelation ($f \notin R_t$), OCRP strips any unauthorized transition $(a_t, f, \texttt{witnessed})$ and evaluates $\mathcal{S}(B_k)$ using only the binary indicator $\Ind[(f, a_{\mathrm{know}}, a_t) \in \mathcal{I}_t]$, which depends on $\Ktensor_{t-1}(\cdot, f) \in \Omega$ rather than the string content $g(f)$.
+\end{enumerate}
+Combining (1)--(3), $\mathcal{P}_t(g(f)) \equiv \mathcal{P}_t(g'(f))$ bit-for-bit. Since $c_t \sim \pi_{\theta}(\cdot \mid \mathcal{P}_t)$ depends on the story state solely through $\mathcal{P}_t$ (Markov property of stateless API decoding), $p_{\theta}(c_t \mid \mathcal{P}_t, g(f)) = p_{\theta}(c_t \mid \mathcal{P}_t, g'(f))$, proving $I(c_t ; g(f) \mid \mathcal{P}_t) = 0$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:submodular} (Submodular Coverage and $\BigO(L)$ Complexity)}
+\begin{proof}
+Recall from Eq.~\eqref{eq:submodular} that for any $S \subseteq \Uplus$,
+\[
+\resizebox{0.88\columnwidth}{!}{$\displaystyle
+    F_t(S) = \sum_{e \in \mathcal{Q}(B_t^{*})} w_e \max_{s \in S} \psi(s, e) + \lambda_{\mathrm{rel}} \sum_{s \in S} r(s, B_t^{*}),
+$}
+\]
+with convention $\max_{s \in \emptyset} \psi(s, e) = 0$, so $F_t(\emptyset) = 0$.
+For each element $e \in \mathcal{Q}(B_t^{*})$, define $g_e(S) = \max_{s \in S} \psi(s, e) \in \{0, 1\}$. For any $A \subseteq B \subseteq \Uplus$ and $x \in \Uplus \setminus B$, $g_e(A \cup \{x\}) - g_e(A) = \Ind[\psi(x, e) = 1 \land \forall s \in A, \psi(s, e) = 0] \ge \Ind[\psi(x, e) = 1 \land \forall s \in B, \psi(s, e) = 0] = g_e(B \cup \{x\}) - g_e(B)$. Thus each $g_e$ is monotone non-decreasing and submodular. Moreover, $L(S) = \sum_{s \in S} r(s, B_t^{*})$ with $r(s, B_t^{*}) \ge 0$ is modular and monotone. Since non-negative linear combinations preserve monotonicity and submodularity, $F_t(S)$ is monotone submodular.
+
+Under positive span costs $c(s) > 0$ and budget $\Bmax$, let $S_{\mathrm{greedy}}$ be the solution constructed by iteratively adding $s^{*} = \arg\max_{s : c(S \cup \{s\}) \le \Bmax} \frac{F_t(S \cup \{s\}) - F_t(S)}{c(s)}$, and let $s_{\mathrm{best}} = \arg\max_{s : c(s) \le \Bmax} F_t(\{s\})$. By the classical budgeted submodular maximization bound of \citet{khuller1999budgeted} and \citet{lin2011class}, $\max\{F_t(S_{\mathrm{greedy}}), F_t(\{s_{\mathrm{best}}\})\} \ge (1 - e^{-1/2}) F_t(S_{\mathrm{OPT}})$, strengthening to $(1 - 1/e) F_t(S_{\mathrm{OPT}})$ under uniform costs \citep{nemhauser1978analysis}.
+
+Finally, let target novel length $L$ be partitioned into $T = \Theta(L / \bar{w})$ chapters of mean length $\bar{w}$. At chapter $t$, OCRP issues $1$ batched $K$-branch call of prompt size $\BigO(|\Actors| + |\Fqueue_t|) = \BigO(1)$, Clotho issues $1$ draft call of prompt size $|C_t| \le \Bmax = \BigO(1)$, and DIVG issues at most $\Rmax$ verification/repair calls of size $\BigO(\bar{w} + \Bmax) = \BigO(1)$. Summing over $t = 1, \dots, T$ yields total prompt tokens $\sum_{t=1}^{T} \BigO(\Bmax + \bar{w}) = \BigO(T) = \BigO(L)$, whereas full-history concatenation scales quadratically as $\sum_{t=1}^{T} \BigO(t \cdot \bar{w}) = \BigO(L^2)$.
+\end{proof}
+
+\section{Inference Protocol, Extended Tables, and Reproducibility Details}
+\label{app:protocol}
+\label{app:extended_results}
+
+\paragraph{Complete Inference Procedure.}
+At each chapter $t = 1, \dots, T$:
+(1) \textbf{Replay:} AESA computes world state $W_{t-1} = \Psi(\Elog_{t-1})$, belief tensor $\Ktensor_{t-1}$, and obligation urgencies $\{\Uhazard(h, t)\}_{h \in \Fqueue_{t-1}}$ via Eq.~\eqref{eq:hazard};
+(2) \textbf{Rollout:} OCRP samples $K$ candidate branches $\{B_t^{(1)}, \dots, B_t^{(K)}\}$, evaluates $\mathcal{S}(B_k)$ via Eq.~\eqref{eq:scorer}, and selects $B_t^{*}$;
+(3) \textbf{Partition \& Compilation:} AESA computes $\Pipov(a_t, t) = (\Kplus, \Mset, \Kminus)$ via Eq.~\eqref{eq:partition}, and ESCC solves budgeted submodular packing over $\Uplus$ to produce $C_t$ with $|C_t| \le \Bmax$;
+(4) \textbf{Weaving \& Surgical Verification:} Clotho synthesizes $c_t^{(0)} \sim \pi_{\theta}(\cdot \mid B_t^{*}, C_t, \Pipov(a_t, t))$; for $r = 1, \dots, \Rmax$, DIVG evaluates deterministic automaton invariants and prosecutor checks $\mathcal{V}_t$, terminating early if $\mathcal{V}_t = \emptyset$ or applying span-local repair $c_t^{(r)}$;
+(5) \textbf{Atomic Commit:} AESA appends $(\Delta\Elog_t, \Delta\Ktensor_t, \Delta\Fqueue_t)$ and seals SHA-256 digest $\Mhash_t$.
+
+\input{tables/tab4_appendix_categories_and_cost}
+
+Table~\ref{tab:appendix_cat_cost} reports the fine-grained 5-category \constory{} Instance CED breakdown alongside multi-horizon token and wall-clock cost scaling from $4\text{K}$ to $14\text{K}$ words, confirming empirically that \moirai{}'s prompt volume scales linearly with chapter count while preventing error accumulation across every consistency dimension.
+
+\section{Extended Bilingual Qualitative Case Transcripts}
+\label{app:qualitative}
+
+\begin{table*}[ht]
+\centering
+\footnotesize
+\caption{\textbf{Representative side-by-side qualitative comparison and surgical span repair.} On limited-POV mystery scenarios where antagonist secret $f_1 \in \Kminus$ is unrevealed before the finale, \nstagent{} leaks hidden sabotage via its flat global state, whereas \moirai{}'s DIVG intercepts an implicit deduction in Round~0 and surgically repairs only the offending span in Round~1.}
+\label{tab:qualitative}
+\begin{tabular}{p{0.21\textwidth} p{0.73\textwidth}}
+\toprule
+\textbf{System / Stage} & \textbf{Generated Passage Excerpt (POV: Investigator Mara, Chapter 2; Secret $f_1 \in \Kminus$)} \\
+\midrule
+\textbf{\nstagent{} Baseline} (\emph{Leak}) &
+``Mara traced the salt-stiffened logbook margin, already wary of the \textbf{forged customs ledger tucked inside Julian's cedar desk}---she knew the clerk had doctored the midnight manifest.'' \emph{(Violation: Mara never entered Julian's office; flat state leaked $f_1$.)} \\
+\midrule
+\textbf{\moirai{} Draft ($r=0$)} (\emph{Flagged}) &
+``Julian's ink-stained cuff hovered too protectively over the blotter. \textbf{Something in his stillness told Mara the clearance stamps had been altered after midnight.}'' \emph{(DIVG Flag: Unsupported deduction of unrevealed forgery.)} \\
+\midrule
+\textbf{\moirai{} Committed ($r=1$)} (\emph{Repaired}) &
+``Julian's ink-stained cuff hovered over the blotter, blocking the wet-iron seal. \textbf{He answered her question about the tide-gate half a beat too quickly, his thumb pressing flat against the brass clasp.}'' \emph{(Verified: Observable subtext; $\Kminus$ intact.)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+To illustrate cross-linguistic generalization of AESA's four-state epistemic tensor and DIVG's surgical repair loop, Table~\ref{tab:qualitative} presents the verbatim comparison analyzed in Section~\ref{sec:qualitative}, and below we summarize two multi-chapter traces from our bilingual showcase and \tomstory{} suite:
+
+\paragraph{Case 1 (English Maritime Mystery — \emph{The Glass Meridian}):}
+Protagonist Linnea Sabin (\texttt{c\_linnea}, limited POV) investigates the disappearance of Chief Optician Henrik Sabin while Harbor Syndic Corvus (\texttt{c\_corvus}) secretly possesses the stolen \emph{Refraction Ledger} (\texttt{fact\_ledger\_theft} $\in \Kminus$, $\sigma = 0.95$) and Linnea holds the false belief (\texttt{misbelieved}) that salt corrosion fractured the lighthouse prism naturally. In Chapter~2, when an initial draft describes Linnea intuiting that Corvus ``hid the bound refraction tables behind his wainscoting,'' DIVG's lexical and semantic prosecutor flags an unauthorized $\Kminus$ leak. Surgical repair rewrites solely that 38-word span into observable acoustic tension (Corvus positioning his shoulder between Linnea's lantern and the warped cedar paneling), preserving $100\%$ of the surrounding 940 words and maintaining SHA-256 Merkle chain integrity across all four chapters.
+
+\paragraph{Case 2 (Mandarin Historical Mystery — \emph{Tide Astrarium}):}
+Protagonist Shen Yuqing (\texttt{c\_shen}, Junior Astronomer) audits a 0.3-ke water-clock discrepancy while Chief Historian Pei Du (\texttt{c\_pei}) conceals a forged solar-eclipse memorial (\texttt{fact\_forged\_eclipse} $\in \Kminus$, $\sigma = 0.95$). Across Chapters~1--3, ESCC tokenizes overlapping CJK character bigrams and unigrams for BM25F and Jaccard redundancy scoring, keeping context overlap below $0.08$ while masking \texttt{fact\_forged\_eclipse}. When Chapter~3's first draft prematurely names the concealed copper siphon (\emph{an-tong hong-xi-guan}) prior to its Chapter~4 excavation, DIVG intercepts the exact Mandarin phrase in $<2\text{ms}$ via the deterministic automaton channel and repairs the span into tactile observation of cold condensation along the stone plinth, deferring full payoff to Chapter~4 where OCRP's logistic hazard $\Uhazard(h, 4) = 0.91$ schedules resolution.

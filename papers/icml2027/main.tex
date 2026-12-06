@@ -1,0 +1,71 @@
+%%%%%%%% ICML 2027 DOUBLE-BLIND SUBMISSION %%%%%%%%%%%%%%%%
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Blind submission mode (use \usepackage[accepted]{icml2027} for camera-ready):
+\usepackage{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\input{math_commands}
+\input{numbers_macros}
+
+\icmltitlerunning{MOIRAI: Obligation-Guided Irony-Aware Rollout for Long-Form Story Generation}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with \\
+           Asymmetric Invariant Tracking for Long-Form Story Generation}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Authors}{anon@example.com}
+
+\icmlkeywords{Long-Form Story Generation, Narrative State Tracking, Epistemic Logic, Submodular Optimization, Multi-Agent LLMs}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+\input{sections/0_abstract}
+\end{abstract}
+
+\input{sections/1_introduction}
+\input{sections/2_related_work}
+\input{sections/3_method}
+\input{sections/4_experiments}
+\input{sections/5_conclusion}
+
+\input{sections/icml_impact}
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/A_appendix}
+
+\end{document}

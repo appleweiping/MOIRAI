@@ -1,47 +1,59 @@
-/* api.js — thin wrapper around the backend REST API */
+export async function fetchHealth() {
+  const res = await fetch('/api/health')
+  if (!res.ok) throw new Error(`Health request failed (${res.status})`)
+  return res.json()
+}
 
-const BASE = '/api'
+export async function fetchNovels() {
+  const res = await fetch('/api/novels')
+  if (!res.ok) throw new Error(`Novels list failed (${res.status})`)
+  return res.json()
+}
 
-export async function submitQuery(query, protocol = 'council', context = null, options = {}) {
-  const res = await fetch(`${BASE}/query`, {
+export async function fetchNovelDetail(novelId) {
+  const res = await fetch(`/api/novels/${encodeURIComponent(novelId)}`)
+  if (!res.ok) throw new Error(`Failed to load novel '${novelId}'`)
+  return res.json()
+}
+
+export async function fetchEpistemicAt(novelId, chapter) {
+  const res = await fetch(
+    `/api/novels/${encodeURIComponent(novelId)}/epistemic?chapter=${Number(chapter)}`,
+  )
+  if (!res.ok) throw new Error(`Failed to load epistemic matrix (${res.status})`)
+  return res.json()
+}
+
+export async function fetchWorldStateAt(novelId, chapter) {
+  const res = await fetch(
+    `/api/novels/${encodeURIComponent(novelId)}/state?chapter=${Number(chapter)}`,
+  )
+  if (!res.ok) throw new Error(`Failed to load world state (${res.status})`)
+  return res.json()
+}
+
+export async function bootstrapNovel(payload) {
+  const res = await fetch('/api/novels/bootstrap', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, protocol, context }),
-    signal: options.signal,
+    body: JSON.stringify(payload),
   })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.detail || `HTTP ${res.status}`)
-  }
-  return res.json()
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.detail || `Bootstrap failed (${res.status})`)
+  return data
 }
 
-export async function listSessions() {
-  const res = await fetch(`${BASE}/sessions`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export async function writeNextChapter(novelId, payload = {}) {
+  const res = await fetch(`/api/novels/${encodeURIComponent(novelId)}/write`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.detail || `Chapter generation failed (${res.status})`)
+  return data
 }
 
-export async function getSession(id) {
-  const res = await fetch(`${BASE}/sessions/${id}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
-}
-
-export async function listModels() {
-  const res = await fetch(`${BASE}/models`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
-}
-
-export async function listProtocols() {
-  const res = await fetch(`${BASE}/protocols`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
-}
-
-export async function healthCheck() {
-  const res = await fetch(`${BASE}/health`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getExportUrl(novelId) {
+  return `/api/novels/${encodeURIComponent(novelId)}/export`
 }

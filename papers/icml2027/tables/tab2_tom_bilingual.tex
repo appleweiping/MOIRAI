@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Bilingual epistemic perspective isolation and obligation closure on \tomstory{} (averaged across Claude-Sonnet-5 and GPT-5.6-Sol).} EPLR ($\downarrow$, \%) measures pre-revelation $\Kminus$ secret leaks in English (EN), Mandarin (ZH), and Overall; DIR ($\uparrow$, \%) measures Dramatic Irony Retention; Jaccard ($\downarrow$) measures mean pairwise retrieved context overlap.}
+\label{tab:tom_bilingual}
+\resizebox{0.85\textwidth}{!}{%
+\begin{tabular}{l ccc cc c}
+\toprule
+\textbf{Method} & \textbf{EN EPLR (\%)} $\downarrow$ & \textbf{ZH EPLR (\%)} $\downarrow$ & \textbf{Overall EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{OCS (\%)} $\uparrow$ & \textbf{Ctx. Jaccard} $\downarrow$ \\
+\midrule
+\directmethod{} & \underline{8.3} & \underline{8.3} & \underline{8.3} & \underline{81.2} & \underline{93.8} & \textbf{0.000} \\
+\docmethod{} & 16.7 & 20.8 & 18.8 & 68.8 & \textbf{100.0} & 0.088 \\
+\rollsum{} & \underline{8.3} & 16.7 & 12.5 & 68.8 & \textbf{100.0} & 0.064 \\
+\storywriter{} & 20.8 & 16.7 & 18.8 & 56.2 & \textbf{100.0} & 0.076 \\
+\dome{} & \underline{8.3} & 12.5 & 10.4 & \underline{81.2} & \underline{93.8} & 0.064 \\
+\nstagent{} & \underline{8.3} & \textbf{8.3} & \underline{8.3} & 75.0 & 87.5 & 0.051 \\
+\midrule
+\textbf{\moirai{} (Ours)} & \textbf{0.0} & \underline{8.3} & \textbf{4.2} & \textbf{93.8} & \textbf{100.0} & \underline{0.049} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

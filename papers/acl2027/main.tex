@@ -1,0 +1,79 @@
+% ACL 2027 Long Paper Submission (Double-Blind Review Mode)
+\documentclass[11pt]{article}
+
+% Switch [review] to [final] for camera-ready version:
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{xspace}
+\usepackage{multirow}
+
+\newtheorem{proposition}{Proposition}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{-3pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\renewcommand\section{\@startsection {section}{1}{\z@}{-1.6ex plus -0.4ex minus -0.2ex}{0.8ex plus 0.2ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.3ex plus -0.3ex minus -0.2ex}{0.6ex plus 0.1ex}{\normalfont\large\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{0.8ex plus 0.2ex minus 0.1ex}{-0.8em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\input{math_commands}
+\input{numbers_macros}
+
+\title{MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with Asymmetric Invariant Tracking for Long-Form Story Generation}
+
+\author{Anonymous Authors \\
+  Paper under double-blind review at ACL 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/0_abstract}
+\end{abstract}
+
+\input{sections/1_introduction}
+\input{sections/2_related_work}
+\input{sections/3_method}
+\input{sections/4_experiments}
+\input{sections/5_conclusion}
+
+\input{sections/acl_limitations_ethics}
+
+\makeatletter
+\ifacl@finalcopy
+\section*{Acknowledgments}
+Supported by institutional foundational AI research grants (redacted for review).
+\fi
+\makeatother
+
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/A_appendix}
+
+\end{document}

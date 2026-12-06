@@ -1,4 +1,4 @@
-﻿.env
+.env
 __pycache__/
 *.pyc
 *.egg-info/
@@ -8,4 +8,15 @@ data/sessions/
 data/model_performance.json
 dist/
 .ruff_cache/
+.pytest_cache/
 eval/results/
+benchmarks/results/checkpoints/
+papers/*/*.aux
+papers/*/*.bbl
+papers/*/*.blg
+papers/*/*.fdb_latexmk
+papers/*/*.fls
+papers/*/*.log
+papers/*/*.out
+papers/*/*.synctex.gz
+papers/*/sections/*.aux
