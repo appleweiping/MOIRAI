@@ -2,11 +2,13 @@
 \documentclass{article}
 
 \PassOptionsToPackage{numbers, compress}{natbib}
+\PassOptionsToPackage{table}{xcolor}
 % Use \usepackage[main, final]{neurips_2027} for camera-ready:
 \usepackage{neurips_2027}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
@@ -16,12 +18,18 @@
 \usepackage{amsfonts}
 \usepackage{nicefrac}
 \usepackage{microtype}
-\usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{multirow}
 \usepackage{xspace}
 
 \newtheorem{proposition}{Proposition}
+
+\hypersetup{
+  pdfauthor={Anonymous Authors},
+  pdftitle={MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with Asymmetric Invariant Tracking for Long-Form Story Generation},
+  pdfproducer={},
+  pdfcreator={}
+}
 
 \input{math_commands}
 \input{numbers_macros}

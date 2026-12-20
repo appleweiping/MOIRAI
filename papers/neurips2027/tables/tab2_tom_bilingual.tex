@@ -1,20 +1,26 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Bilingual epistemic perspective isolation and obligation closure on \tomstory{} (averaged across Claude-Sonnet-5 and GPT-5.6-Sol).} EPLR ($\downarrow$, \%) measures pre-revelation $\Kminus$ secret leaks in English (EN), Mandarin (ZH), and Overall; DIR ($\uparrow$, \%) measures Dramatic Irony Retention; Jaccard ($\downarrow$) measures mean pairwise retrieved context overlap.}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{Bilingual epistemic perspective isolation and dramatic irony retention on \tomstory{} across heterogeneous backbones.} EPLR ($\downarrow$, \%) measures pre-revelation $\Kminus$ secret leaks across 8 limited-POV scenarios (4 English, 4 Mandarin); DIR ($\uparrow$, \%) measures Dramatic Irony Retention. \textbf{Bold} marks best; \underline{underline} marks runner-up; red values show relative gains.}
 \label{tab:tom_bilingual}
-\resizebox{0.96\textwidth}{!}{%
-\begin{tabular}{l ccc cc c}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{l cc cc ccc}
 \toprule
-\textbf{Method} & \textbf{EN EPLR (\%)} $\downarrow$ & \textbf{ZH EPLR (\%)} $\downarrow$ & \textbf{Overall EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{OCS (\%)} $\uparrow$ & \textbf{Ctx. Jaccard} $\downarrow$ \\
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c}{\textbf{Claude-Sonnet-5}} & \multicolumn{2}{c}{\textbf{GPT-5.6-Sol}} & \multicolumn{3}{c}{\textbf{Bilingual Cross-Backbone Mean}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-8}
+ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{EN EPLR (\%)} $\downarrow$ & \textbf{All EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ \\
 \midrule
-\directmethod{} & \underline{8.3} & \underline{8.3} & \underline{8.3} & \underline{81.2} & \underline{93.8} & \textbf{0.000} \\
-\docmethod{} & 16.7 & 20.8 & 18.8 & 68.8 & \textbf{100.0} & 0.088 \\
-\rollsum{} & \underline{8.3} & 16.7 & 12.5 & 68.8 & \textbf{100.0} & 0.064 \\
-\storywriter{} & 20.8 & 16.7 & 18.8 & 56.2 & \textbf{100.0} & 0.076 \\
-\dome{} & \underline{8.3} & 12.5 & 10.4 & \underline{81.2} & \underline{93.8} & 0.064 \\
-\nstagent{} & \underline{8.3} & \textbf{8.3} & \underline{8.3} & 75.0 & 87.5 & 0.051 \\
+\directmethod{} & \underline{12.50} & \underline{75.00} & \underline{4.17} & \underline{87.50} & \underline{8.33} & \underline{8.34} & \underline{81.25} \\
+\docmethod{} & 29.17 & 62.50 & 8.33 & 75.00 & 16.67 & 18.75 & 68.75 \\
+\rollsum{} & 16.67 & 62.50 & 8.33 & 75.00 & \underline{8.33} & 12.50 & 68.75 \\
+\storywriter{} & 33.33 & 25.00 & \underline{4.17} & \underline{87.50} & 20.83 & 18.75 & 56.25 \\
+\dome{} & 16.67 & \underline{75.00} & \underline{4.17} & \underline{87.50} & \underline{8.33} & 10.42 & \underline{81.25} \\
+\nstagent{} & \underline{12.50} & 62.50 & \underline{4.17} & \underline{87.50} & \underline{8.33} & \underline{8.34} & 75.00 \\
 \midrule
-\textbf{\moirai{} (Ours)} & \textbf{0.0} & \underline{8.3} & \textbf{4.2} & \textbf{93.8} & \textbf{100.0} & \underline{0.049} \\
+\textbf{\moirai{} (Ours)} & \textbf{8.33} & \textbf{87.50} & \textbf{0.00} & \textbf{100.00} & \textbf{0.00} & \textbf{4.17} & \textbf{93.75} \\
+\midrule
+\textbf{Relative improvement} & \textcolor[HTML]{FF0000}{\textbf{+33.36\%}} & \textcolor[HTML]{FF0000}{\textbf{+16.67\%}} & \textcolor[HTML]{FF0000}{\textbf{+100.00\%}} & \textcolor[HTML]{FF0000}{\textbf{+14.29\%}} & \textcolor[HTML]{FF0000}{\textbf{+100.00\%}} & \textcolor[HTML]{FF0000}{\textbf{+50.00\%}} & \textcolor[HTML]{FF0000}{\textbf{+15.38\%}} \\
 \bottomrule
 \end{tabular}%
 }

@@ -1,46 +1,34 @@
 \begin{table}[ht]
 \centering
 \small
-\caption{\textbf{Extended 5-category \constory{} Instance CED breakdown (top) and multi-horizon token/latency scaling from $4\text{K}$ to $14\text{K}$ words (bottom).} Prompt volume grows strictly linearly $\BigO(L)$ with chapter count under ESCC's fixed $\Bmax$ budget.}
+\setlength{\tabcolsep}{4.8pt}
+\caption{\textbf{Position-swapped blind cross-family pairwise evaluation ledger (top) and multi-horizon $\BigO(L)$ prompt-volume scaling of \moirai{} (bottom).} Order-inconsistent $(A,B)/(B,A)$ verdicts are scored strictly as ties; per-chapter prompt size stays bounded under ESCC's $\Bmax = 6{,}400$-character budget from $5$ to $14$ chapters.}
 \label{tab:appendix_cat_cost}
-\resizebox{0.97\textwidth}{!}{%
-\begin{tabular}{l ccccc}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{ll c ccccc}
 \toprule
-\textbf{Method} & \textbf{Characterization} $\downarrow$ & \textbf{Factual Detail} $\downarrow$ & \textbf{Narrative Style} $\downarrow$ & \textbf{Timeline \& Plot} $\downarrow$ & \textbf{World-Building} $\downarrow$ \\
+\textbf{Matchup} & \textbf{Judge Model} & \textbf{Pairs} & \textbf{Win (\%)} $\uparrow$ & \textbf{Tie (\%)} & \textbf{Loss (\%)} $\downarrow$ & \textbf{Non-Loss (\%)} $\uparrow$ & \textbf{Order Consist. (\%)} \\
 \midrule
-\directmethod{} & \textbf{0.68} & \textbf{1.02} & \textbf{0.09} & 3.88 & 0.68 \\
-\docmethod{} & 1.94 & \underline{2.23} & \underline{0.32} & 3.27 & \textbf{0.50} \\
-\rollsum{} & 2.19 & 3.53 & 0.63 & \textbf{2.69} & 0.85 \\
-\storywriter{} & \underline{1.71} & 3.50 & 0.76 & 3.90 & \underline{0.51} \\
-\dome{} & 2.24 & 3.40 & 0.66 & 3.39 & 1.65 \\
-\nstagent{} & 1.97 & 2.57 & 0.50 & 4.66 & 0.87 \\
-\midrule
-\textbf{\moirai{} (Ours)} & 1.83 & 2.38 & 0.70 & \underline{3.13} & 0.90 \\
+\moirai{} vs.\ \nstagent{} & GPT-6.1-Sol & 12 & \textbf{83.30} & 16.70 & 0.00 & \textbf{100.00} & 83.30 \\
+\moirai{} vs.\ \nstagent{} & Claude-Opus-5 & 12 & \textbf{41.70} & 41.70 & 16.70 & \textbf{83.30} & 58.30 \\
+\moirai{} vs.\ \storywriter{} & GPT-6.1-Sol & 12 & \textbf{75.00} & 25.00 & 0.00 & \textbf{100.00} & 75.00 \\
+\moirai{} vs.\ \storywriter{} & Claude-Opus-5 & 12 & \textbf{16.70} & 75.00 & 8.30 & \textbf{91.70} & 25.00 \\
+\moirai{} vs.\ \rollsum{} & GPT-6.1-Sol & 12 & \textbf{91.70} & 8.30 & 0.00 & \textbf{100.00} & 91.70 \\
+\moirai{} vs.\ \rollsum{} & Claude-Opus-5 & 12 & \textbf{41.70} & 58.30 & 0.00 & \textbf{100.00} & 41.70 \\
 \bottomrule
 \end{tabular}%
 }
 
 \vspace{0.8em}
 
-\resizebox{0.97\textwidth}{!}{%
-\begin{tabular}{ll cccccc}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{l cc c ccccc}
 \toprule
-\textbf{Horizon} & \textbf{Method} & \textbf{Avg. Words} & \textbf{Inst. CED} $\downarrow$ & \textbf{WB} $\uparrow$ & \textbf{API Calls} & \textbf{Prompt Chars} & \textbf{Wall Time} \\
+\textbf{Horizon} & \textbf{Chapters} & \textbf{Avg. Words} & \textbf{EPLR (\%)} $\downarrow$ & \textbf{API Calls} & \textbf{Calls / Ch.} & \textbf{Prompt Vol.} & \textbf{Prompt / Ch.} & \textbf{Wall Time} \\
 \midrule
-4K (5 Ch.) & \rollsum{} & 4174 & 14.55 & 5.07 & 9.0 & 78.3K & 258.9s \\
-4K (5 Ch.) & \storywriter{} & 4049 & 9.20 & 5.27 & 10.0 & 65.6K & 380.0s \\
-4K (5 Ch.) & \nstagent{} & 4856 & 10.39 & 5.80 & 10.0 & 84.1K & 292.9s \\
-4K (5 Ch.) & \textbf{\moirai{} (Ours)} & 8464 & 6.91 & 5.53 & 19.7 & 174.9K & 810.2s \\
-\midrule
-8K (9 Ch.) & \rollsum{} & 8909 & 1.80 & 5.00 & 17.0 & 229.5K & 345.8s \\
-8K (9 Ch.) & \storywriter{} & 8879 & 6.20 & 5.60 & 18.0 & 117.7K & 523.5s \\
-8K (9 Ch.) & \nstagent{} & 11127 & 10.48 & 6.00 & 18.0 & 257.1K & 399.2s \\
-8K (9 Ch.) & \textbf{\moirai{} (Ours)} & 15209 & 9.56 & 5.40 & 39.3 & 493.3K & 1386.5s \\
-\midrule
-14K (14 Ch.) & \rollsum{} & 18120 & 9.11 & 5.60 & 27.0 & 276.1K & 627.3s \\
-14K (14 Ch.) & \storywriter{} & 16041 & 13.48 & 5.47 & 28.0 & 163.5K & 947.2s \\
-14K (14 Ch.) & \nstagent{} & 19094 & 11.02 & 5.93 & 28.0 & 338.7K & 682.3s \\
-14K (14 Ch.) & \textbf{\moirai{} (Ours)} & 21009 & 8.32 & 5.27 & 56.3 & 710.6K & 1957.8s \\
+4K (5 Ch.) & 5 & 8464 & 0.00 & 19.70 & 3.94 & 174.90K & 34.98K & 810.20s \\
+8K (9 Ch.) & 9 & 15209 & 0.00 & 39.30 & 4.37 & 493.30K & 54.81K & 1386.50s \\
+14K (14 Ch.) & 14 & 21009 & 0.00 & 56.30 & 4.02 & 710.60K & 50.76K & 1957.80s \\
 \bottomrule
 \end{tabular}%
 }

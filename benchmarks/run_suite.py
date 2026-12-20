@@ -2,7 +2,7 @@
 """Checkpoint-resumable full top-venue experimental suite for MOIRAI.
 
 Executes and persists all 7 experiment families required by the 2027 conference papers:
-  - E1 & E2: ConStory-Bench (ACL'26, 5 categories / 19 subtypes) + WritingBench (NeurIPS'25)
+  - E1 & E2: ConStory-Bench (Findings of ACL'26, 5 categories / 19 subtypes) + WritingBench (NeurIPS'25)
              across 7 methods (Direct, DOC, RollSum, StoryWriter, DOME, NstAgent, MOIRAI)
              and 2 heterogeneous backbones (Claude-Sonnet-5, GPT-5.6-Sol).
   - E3:      ToM-LongStory Bilingual Suite (EN + ZH, 8 scenarios x 7 methods x 2 backbones).

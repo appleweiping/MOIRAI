@@ -4,7 +4,7 @@ Compared architectures:
   1. Direct       (Bai et al., ICLR 2025 — single-pass long-context generation)
   2. DOC          (Yang et al., ACL 2023 — recursive detailed outline & beat controller)
   3. RollSum      (Chang et al., ICLR 2024; Wan & Chen, 2026 — frozen outline + rewritten summary)
-  4. StoryWriter  (Xia et al., 2025 — multi-agent event outline + planner + compressed history)
+  4. StoryWriter  (Xia et al., CIKM 2025 — multi-agent event outline + planner + compressed history)
   5. DOME         (Wang et al., NAACL 2025 — dynamic hierarchical outline + KG triple memory)
   6. NstAgent     (Wan & Chen, Sep 2026 — typed 3-tuple global state C_t, P_t, F_t + BM25 search)
   7. MOIRAI       (Ours — AESA + OCRP + ESCC + DIVG, with clean per-module ablation switches)

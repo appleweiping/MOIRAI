@@ -1,11 +1,14 @@
 %%%%%%%% ICML 2027 DOUBLE-BLIND SUBMISSION %%%%%%%%%%%%%%%%
 \documentclass{article}
 
+\PassOptionsToPackage{table}{xcolor}
 \usepackage{microtype}
+\usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xspace}
+\usepackage{url}
 \usepackage{hyperref}
 
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
@@ -21,6 +24,13 @@
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
 
+\hypersetup{
+  pdfauthor={Anonymous Authors},
+  pdftitle={MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with Asymmetric Invariant Tracking for Long-Form Story Generation},
+  pdfproducer={},
+  pdfcreator={}
+}
+
 \input{math_commands}
 \input{numbers_macros}
 
@@ -29,8 +39,7 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with \\
-           Asymmetric Invariant Tracking for Long-Form Story Generation}
+\icmltitle{MOIRAI: Multi-Agent Obligation-Guided Irony-Aware Rollout with Asymmetric Invariant Tracking for Long-Form Story Generation}
 
 \icmlsetsymbol{equal}{*}
 
