@@ -126,9 +126,9 @@ def build_17b() -> None:
     mn = arr.min(axis=2).astype(np.int32)
     arr[(mn >= 249) & ((mx - mn) <= 4)] = 255
 
-    # 1) Erase misplaced vertical dashed arrow above Callout 2 (raw x=664..680, y=227..255)
-    top_bg = np.median(arr[235:250, 360:420].reshape(-1, 3), axis=0).round().astype(np.uint8)
-    arr[227:256, 664:680] = top_bg
+    # 1) Erase misplaced vertical dashed arrow above Callout 2 using immediate local neighbor background (raw x=663..681, y=226..262)
+    for row_y in range(226, 262):
+        arr[row_y, 663:681] = arr[row_y, 684]
 
     # 2) Erase bottom feedback label with typo 'S_,t ... H_tt)' (raw x=396..948, y=713..733)
     bot_bg = np.median(arr[705:712, 620:700].reshape(-1, 3), axis=0).round().astype(np.uint8)
@@ -162,21 +162,20 @@ def build_17b() -> None:
     ax.imshow(canvas, extent=(0.0, float(W), float(H), 0.0), interpolation="antialiased", zorder=1)
 
     # 1) Draw clean diagonal dashed arrow from Callout 2 ('Frozen-Outline Rigidity') to 'Frozen Linear Outline'
-    #    with a clean bridge-jump gap across Callout 1's diagonal arrow!
-    p0 = m_pt(532.0, 255.0)
-    p1 = m_pt(474.0, 227.5)
+    #    matching Callout 1's exact dash length/cadence, with clean bridge-jump gap and 3px clearance at tip
+    p0 = m_pt(530.0, 260.0)
+    p1 = m_pt(470.0, 229.5)
     ux, uy = p1[0] - p0[0], p1[1] - p0[1]
     dist = math.hypot(ux, uy)
     ux, uy = ux / dist, uy / dist
     px, py = -uy, ux
-    hl, hw = 16.0, 15.5
-    # Two clean dashes flanking the crossing point
-    for s_f, e_f in [(0.04, 0.34), (0.58, 0.80)]:
+    hl, hw = 18.0, 17.5
+    for s_f, e_f in [(0.04, 0.17), (0.24, 0.37), (0.58, 0.71), (0.77, 0.85)]:
         ax.plot(
             [p0[0] + ux * dist * s_f, p0[0] + ux * dist * e_f],
             [p0[1] + uy * dist * s_f, p0[1] + uy * dist * e_f],
             color="#1E293B",
-            linewidth=pt(4.0),
+            linewidth=pt(4.2),
             solid_capstyle="round",
             zorder=7,
         )
