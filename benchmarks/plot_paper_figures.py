@@ -132,24 +132,24 @@ def plot_fig1_teaser(data: dict[str, Any]) -> None:
     xs = [float(gpt_tbl[m]["instance_ced"]) for m in methods]
     ys = [float(tom_gpt[m]["dir_pct"]) for m in methods]
 
-    offsets = {
-        "MOIRAI": (-52, -14),
-        "Direct": (-36, 8),
-        "StoryWriter": (-30, -15),
-        "NstAgent": (-22, 8),
-        "DOME": (6, 8),
-        "DOC": (-14, -15),
-        "RollSum": (6, -15),
+    label_specs = {
+        "MOIRAI": (-8, -3, "right", "top"),
+        "Direct": (0, -8, "center", "top"),
+        "StoryWriter": (0, 8, "center", "bottom"),
+        "NstAgent": (0, -8, "center", "top"),
+        "DOME": (0, 8, "center", "bottom"),
+        "DOC": (0, -8, "center", "top"),
+        "RollSum": (0, -8, "center", "top"),
     }
     for m, x, y in zip(methods, xs, ys):
         sz = 140 if m == "MOIRAI" else 78
         mk = "D" if m == "MOIRAI" else "o"
         ax1.scatter(x, y, s=sz, marker=mk, color=PALETTE[m], edgecolor="#111827", linewidth=0.9, zorder=5, label=m)
-        ox, oy = offsets.get(m, (6, 5))
+        ox, oy, ha, va = label_specs[m]
         weight = "bold" if m == "MOIRAI" else "normal"
         ax1.annotate(
             m, (x, y), xytext=(ox, oy), textcoords="offset points",
-            fontsize=7.5, fontweight=weight, color="#111827",
+            ha=ha, va=va, fontsize=7.5, fontweight=weight, color="#111827",
         )
 
     ax1.set_xlim(3.4, 9.3)
@@ -262,9 +262,9 @@ def plot_fig4_sensitivity_and_pairwise(data: dict[str, Any]) -> None:
     ax.bar(r_keys, r_eplr, width=0.44, color="#DC2626", edgecolor="#111827", linewidth=0.6, label="EPLR (%) [Lower]")
     ax.plot(r_keys, r_dir, marker="D", color="#1D4ED8", linewidth=2.1, markersize=6, label="DIR (%) [Higher]")
     ax.set_ylim(0, 114)
-    ax.set_xlabel("Max Repair Rounds R_max")
+    ax.set_xlabel("Max Repair Rounds $R_{\\max}$")
     ax.set_ylabel("Percentage (%)")
-    ax.set_title("(a) Surgical Repair Cap R_max", pad=8)
+    ax.set_title("(a) Surgical Repair Cap $R_{\\max}$", pad=8)
     ax.legend(loc="center right", fontsize=7.2)
 
     # (b) Submodular Context Budget B_max (Epistemic Isolation Boundary)
@@ -276,9 +276,9 @@ def plot_fig4_sensitivity_and_pairwise(data: dict[str, Any]) -> None:
     ax.bar(b_lbls, b_eplr, width=0.44, color="#DC2626", edgecolor="#111827", linewidth=0.6, label="EPLR (%) [Lower]")
     ax.plot(b_lbls, b_dir, marker="D", color="#059669", linewidth=2.1, markersize=6, label="DIR (%) [Higher]")
     ax.set_ylim(0, 114)
-    ax.set_xlabel("Context Budget B_max (chars)")
+    ax.set_xlabel("Context Budget $B_{\\max}$ (chars)")
     ax.set_ylabel("Percentage (%)")
-    ax.set_title("(b) Context Budget B_max Safety", pad=8)
+    ax.set_title("(b) Context Budget $B_{\\max}$ Safety", pad=8)
     ax.legend(loc="center left", fontsize=7.2)
 
     # (d -> c) Debiased Position-Swapped Cross-Family Pairwise Evaluation
@@ -300,14 +300,22 @@ def plot_fig4_sensitivity_and_pairwise(data: dict[str, Any]) -> None:
     ax.barh(y_pos, wins, color="#1D4ED8", edgecolor="#111827", linewidth=0.6, height=0.58, label="MOIRAI Win")
     ax.barh(y_pos, ties, left=wins, color="#93C5FD", edgecolor="#111827", linewidth=0.6, height=0.58, label="Tie")
     ax.barh(y_pos, losses, left=wins + ties, color="#FCA5A5", edgecolor="#111827", linewidth=0.6, height=0.58, label="Loss")
-    ax.axvline(50.0, color="#111827", linestyle="--", linewidth=0.9)
+    ax.plot([50.0, 50.0], [-0.45, 5.45], color="#111827", linestyle="--", linewidth=0.9, zorder=4)
     ax.set_yticks(y_pos)
     ax.set_yticklabels([r[0] for r in rows], fontsize=7.5)
-    ax.invert_yaxis()
+    ax.set_ylim(5.65, -1.30)
     ax.set_xlim(0, 100)
     ax.set_xlabel("Position-Swapped Outcome (%)")
     ax.set_title("(c) Blind Cross-Judge Preference", pad=8)
-    ax.legend(loc="lower right", fontsize=7.0)
+    ax.legend(
+        loc="upper center",
+        ncol=3,
+        fontsize=7.0,
+        borderaxespad=0.28,
+        columnspacing=1.2,
+        handlelength=1.4,
+        handletextpad=0.45,
+    )
 
     fig.savefig(FIG_DIR / "fig4_sensitivity_and_pairwise.pdf", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig4_sensitivity_and_pairwise.png", dpi=260, bbox_inches="tight")
