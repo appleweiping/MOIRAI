@@ -1,20 +1,20 @@
 \begin{table*}[ht]
 \centering
 \small
-\setlength{\tabcolsep}{4.8pt}
-\caption{\textbf{Position-swapped blind cross-family pairwise evaluation ledger (top) and multi-horizon $\BigO(L)$ prompt-volume scaling of \moirai{} (bottom).} Order-inconsistent $(A,B)/(B,A)$ verdicts are scored strictly as ties; per-chapter prompt size stays bounded under ESCC's $\Bmax = 6{,}400$-character budget from $5$ to $14$ chapters.}
+\setlength{\tabcolsep}{4.6pt}
+\caption{\textbf{Position-swapped blind pairwise evaluation ledger (top) and multi-horizon $\BigO(L)$ prompt-volume scaling of \moirai{} (bottom).} Order-inconsistent $(A,B)/(B,A)$ verdicts are scored strictly as ties. \textbf{Bold}: column best; \underline{underline}: runner-up.}
 \label{tab:appendix_cat_cost}
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{ll c ccccc}
 \toprule
-\textbf{Matchup} & \textbf{Judge Model} & \textbf{Pairs} & \textbf{Win (\%)} $\uparrow$ & \textbf{Tie (\%)} & \textbf{Loss (\%)} $\downarrow$ & \textbf{Non-Loss (\%)} $\uparrow$ & \textbf{Order Consist. (\%)} \\
+\textbf{Matchup} & \textbf{Judge Model} & \textbf{Pairs} & \textbf{Win (\%)} $\uparrow$ & \textbf{Tie (\%)} & \textbf{Loss (\%)} $\downarrow$ & \textbf{Non-Loss (\%)} $\uparrow$ & \textbf{Order Consist. (\%)} $\uparrow$ \\
 \midrule
-\moirai{} vs.\ \nstagent{} & GPT-6.1-Sol & 12 & \textbf{83.30} & 16.70 & 0.00 & \textbf{100.00} & 83.30 \\
-\moirai{} vs.\ \nstagent{} & Claude-Opus-5 & 12 & \textbf{41.70} & 41.70 & 16.70 & \textbf{83.30} & 58.30 \\
-\moirai{} vs.\ \storywriter{} & GPT-6.1-Sol & 12 & \textbf{75.00} & 25.00 & 0.00 & \textbf{100.00} & 75.00 \\
-\moirai{} vs.\ \storywriter{} & Claude-Opus-5 & 12 & \textbf{16.70} & 75.00 & 8.30 & \textbf{91.70} & 25.00 \\
-\moirai{} vs.\ \rollsum{} & GPT-6.1-Sol & 12 & \textbf{91.70} & 8.30 & 0.00 & \textbf{100.00} & 91.70 \\
-\moirai{} vs.\ \rollsum{} & Claude-Opus-5 & 12 & \textbf{41.70} & 58.30 & 0.00 & \textbf{100.00} & 41.70 \\
+\moirai{} vs.\ \nstagent{} & GPT-6.1-Sol & 12 & \underline{83.30} & 16.70 & \textbf{0.00} & \textbf{100.00} & \underline{83.30} \\
+\moirai{} vs.\ \nstagent{} & Claude-Opus-5 & 12 & 41.70 & 41.70 & 16.70 & 83.30 & 58.30 \\
+\moirai{} vs.\ \storywriter{} & GPT-6.1-Sol & 12 & 75.00 & 25.00 & \textbf{0.00} & \textbf{100.00} & 75.00 \\
+\moirai{} vs.\ \storywriter{} & Claude-Opus-5 & 12 & 16.70 & 75.00 & \underline{8.30} & \underline{91.70} & 25.00 \\
+\moirai{} vs.\ \rollsum{} & GPT-6.1-Sol & 12 & \textbf{91.70} & 8.30 & \textbf{0.00} & \textbf{100.00} & \textbf{91.70} \\
+\moirai{} vs.\ \rollsum{} & Claude-Opus-5 & 12 & 41.70 & 58.30 & \textbf{0.00} & \textbf{100.00} & 41.70 \\
 \bottomrule
 \end{tabular}%
 }
@@ -24,11 +24,11 @@
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{l cc c ccccc}
 \toprule
-\textbf{Horizon} & \textbf{Chapters} & \textbf{Avg. Words} & \textbf{EPLR (\%)} $\downarrow$ & \textbf{API Calls} & \textbf{Calls / Ch.} & \textbf{Prompt Vol.} & \textbf{Prompt / Ch.} & \textbf{Wall Time} \\
+\textbf{Horizon} & \textbf{Chapters} & \textbf{Avg. Words} & \textbf{EPLR (\%)} $\downarrow$ & \textbf{API Calls} & \textbf{Calls / Ch.} & \textbf{Prompt Vol. ($10^3$ chars)} & \textbf{Prompt / Ch. ($10^3$ chars)} & \textbf{Wall Time (s)} \\
 \midrule
-4K (5 Ch.) & 5 & 8464 & 0.00 & 19.70 & 3.94 & 174.90K & 34.98K & 810.20s \\
-8K (9 Ch.) & 9 & 15209 & 0.00 & 39.30 & 4.37 & 493.30K & 54.81K & 1386.50s \\
-14K (14 Ch.) & 14 & 21009 & 0.00 & 56.30 & 4.02 & 710.60K & 50.76K & 1957.80s \\
+4K (5 Ch.) & 5 & 8464 & 0.00 & 19.70 & 3.94 & 174.90 & 34.98 & 810.20 \\
+8K (9 Ch.) & 9 & 15209 & 0.00 & 39.30 & 4.37 & 493.30 & 54.81 & 1386.50 \\
+14K (14 Ch.) & 14 & 21009 & 0.00 & 56.30 & 4.02 & 710.60 & 50.76 & 1957.80 \\
 \bottomrule
 \end{tabular}%
 }

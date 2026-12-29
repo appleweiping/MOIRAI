@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Four-method multi-horizon scaling on GPT-5.6-Sol ($5$, $9$, and $14$ chapters).} Reports mean words, Subtype/Instance CED ($\downarrow$), EPLR ($\downarrow$, \%), and prompt volume per chapter ($10^3$ chars). \textbf{Bold}: horizon best; \underline{underline}: runner-up.}
+\label{tab:scaling_main}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{c l ccccc}
+\toprule
+\textbf{Ch.} & \textbf{Method} & \textbf{Words} $\uparrow$ & \textbf{Sub.} $\downarrow$ & \textbf{Inst.} $\downarrow$ & \textbf{EPLR} $\downarrow$ & \textbf{Prm./Ch.} \\
+\midrule
+5 & \rollsum{} & 4174 & 12.55 & 14.56 & \textbf{0.00} & 15.66 \\
+ & \storywriter{} & 4049 & 9.20 & \underline{9.20} & \textbf{0.00} & 13.12 \\
+ & \nstagent{} & \underline{4856} & \underline{8.54} & 10.39 & \textbf{0.00} & 16.82 \\
+ & \textbf{\moirai{} (Ours)} & \textbf{8464} & \textbf{4.60} & \textbf{6.91} & \textbf{0.00} & 34.98 \\
+\midrule
+9 & \rollsum{} & 8909 & \textbf{1.80} & \textbf{1.80} & \textbf{0.00} & 25.50 \\
+ & \storywriter{} & 8879 & \underline{5.07} & \underline{6.20} & \underline{12.50} & 13.08 \\
+ & \nstagent{} & \underline{11127} & 8.95 & 10.48 & \textbf{0.00} & 28.57 \\
+ & \textbf{\moirai{} (Ours)} & \textbf{15209} & 5.75 & 9.56 & \textbf{0.00} & 54.81 \\
+\midrule
+14 & \rollsum{} & 18120 & \underline{6.74} & \underline{9.11} & 7.69 & 19.72 \\
+ & \storywriter{} & 16041 & 9.75 & 13.48 & \underline{2.56} & 11.68 \\
+ & \nstagent{} & \underline{19094} & 7.37 & 11.02 & \textbf{0.00} & 24.19 \\
+ & \textbf{\moirai{} (Ours)} & \textbf{21009} & \textbf{5.65} & \textbf{8.33} & \textbf{0.00} & 50.76 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -18,7 +18,7 @@ Every compiled venue package (`papers/acl2027/main.pdf`, `papers/icml2027/main.p
 11. **C11 — Zero AI-Slop / GPT Watermarks**: Zero occurrences of banned LLM cliché vocabulary (`delve`, `tapestry`, `pivotal`, `testament`, `realm`, `underscore`, `it is worth noting`, `remarkable success`, `in conclusion,`, `furthermore, it is important`, `comprehensive tapestry`, `groundbreaking`, `paradigm shift`).
 12. **C12 — Zero Banned Symbols**: Zero checkmarks or cross glyphs (`√`, `✓`, `✔`, `✅`, `×`, `✗`, `✘`, `❌`) and zero shields.io badges in any `.tex` file or figure.
 13. **C13 — Pure-White `#FFFFFF` Figures**: `moirai_method.png` and all generated plots have verified `(255, 255, 255)` `#FFFFFF` backgrounds.
-14. **C14 — 5-Layer Double-Blind Anonymity**: Zero occurrences of author identities, personal workspace handles, or unmasked personal GitHub URLs in any `.tex`, `.bib`, figure, or compiled `.pdf` text/metadata, and clickable `https://anonymous.4open.science/r/MOIRAI-2027` repository link present.
+14. **C14 — 5-Layer Double-Blind Anonymity**: Zero occurrences of author identities, personal workspace handles, or unmasked personal GitHub URLs in any `.tex`, `.bib`, figure, or compiled `.pdf` text/metadata, and clickable `https://github.com/moirai-anon-2027/MOIRAI` repository link present.
 15. **C15 — Zero Secret / Proxy Endpoint Leakage**: Zero occurrences of API keys or private proxy domains across all paper files.
 16. **C16 — 100% Verified Bibliography**: Every `\cite`/`\citet`/`\citep` key resolves to a verified real DBLP publication in `references.bib` with 100% citation utilization and `0` BibTeX warnings.
 17. **C17 — Overfull Box Hygiene**: Zero horizontal overflows (`Overfull \hbox = 0`) in `main.log`.

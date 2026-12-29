@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\caption{\textbf{Five-category \constory{} Instance CED ($\downarrow$) breakdown and mean generated word scope on GPT-5.6-Sol.} \textbf{Bold}: best; \underline{underline}: runner-up across the five contradiction categories, total Instance CED, and generated manuscript length.}
+\label{tab:constory_cats_main}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l ccccc cc}
+\toprule
+\textbf{Method} & \textbf{Char.} $\downarrow$ & \textbf{Fact.} $\downarrow$ & \textbf{Style} $\downarrow$ & \textbf{Time.} $\downarrow$ & \textbf{World} $\downarrow$ & \textbf{Inst. CED} $\downarrow$ & \textbf{Words} $\uparrow$ \\
+\midrule
+\directmethod{} & \textbf{0.86} & \textbf{0.43} & \textbf{0.00} & 3.57 & \textbf{0.43} & \underline{5.28} & 3644 \\
+\docmethod{} & 1.12 & 2.53 & 0.39 & 1.78 & 0.77 & 6.59 & 4714 \\
+\rollsum{} & 2.70 & 2.57 & 0.83 & \underline{1.51} & 0.83 & 8.44 & 4175 \\
+\storywriter{} & 1.82 & 1.89 & \textbf{0.00} & 2.42 & \underline{0.45} & 6.58 & \underline{4921} \\
+\dome{} & 1.52 & 1.73 & 0.75 & 2.23 & 2.30 & 8.53 & 4436 \\
+\nstagent{} & 1.28 & 2.22 & 0.46 & 2.93 & 0.46 & 7.36 & 4900 \\
+\midrule
+\textbf{\moirai{} (Ours)} & \underline{0.96} & \underline{0.56} & \underline{0.22} & \textbf{1.29} & 1.03 & \textbf{4.07} & \textbf{8107} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -6,6 +6,7 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
+import re
 import shutil
 from typing import Any
 
@@ -44,6 +45,19 @@ ALL_EXCLUSIVE_SECTIONS = {
     "neurips_checklist.tex",
 }
 
+VENUE_BLOCK_RX = re.compile(
+    r"^%<<VENUE:([a-z0-9_,]+)>>\r?\n(.*?)^%<<END_VENUE>>\r?\n?",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def _render_venue_blocks(txt: str, venue: str) -> str:
+    def _repl(m: re.Match[str]) -> str:
+        allowed = {v.strip() for v in m.group(1).split(",") if v.strip()}
+        return m.group(2) if venue in allowed else ""
+
+    return VENUE_BLOCK_RX.sub(_repl, txt)
+
 
 def _q(val: float | Decimal, decimals: int = 2) -> Decimal:
     quant = Decimal("1") if decimals == 0 else Decimal("1." + ("0" * decimals))
@@ -65,18 +79,6 @@ def _fmt_ranked(vals: dict[str, float | Decimal], m: str, lower_better: bool, de
     if len(ordered) >= 2 and rv == ordered[1]:
         return rf"\underline{{{s}}}"
     return s
-
-
-def _fmt_rel_imp(vals: dict[str, float | Decimal], lower_better: bool, decimals: int = 2) -> str:
-    rounded = {k: _q(v, decimals) for k, v in vals.items()}
-    ours = rounded["MOIRAI"]
-    base_candidates = [v for k, v in rounded.items() if k != "MOIRAI"]
-    best_base = min(base_candidates) if lower_better else max(base_candidates)
-    diff = (best_base - ours) if lower_better else (ours - best_base)
-    if diff <= Decimal("0"):
-        raise ValueError(f"Non-positive relative improvement detected: ours={ours}, best_base={best_base}")
-    pct = _q(Decimal("100") * diff / best_base, 2)
-    return rf"\textcolor[HTML]{{FF0000}}{{\textbf{{+{pct:.2f}\%}}}}"
 
 
 def build_macros(data: dict[str, Any]) -> str:
@@ -147,6 +149,7 @@ def build_macros(data: dict[str, Any]) -> str:
         "MacroAblNoOCRPDIR": f"{_q(abl['w/o OCRP (Frozen Single Plan)']['dir_pct'], 2):.2f}",
         "MacroAblNoOCRPCED": f"{_q(abl['w/o OCRP (Frozen Single Plan)']['instance_ced'], 2):.2f}",
         "MacroAblNoOCRPEPLR": f"{_q(abl['w/o OCRP (Frozen Single Plan)']['eplr_pct'], 2):.2f}",
+        "MacroAblNoESCCCED": f"{_q(abl['w/o ESCC (Unmasked Top-K BM25)']['instance_ced'], 2):.2f}",
         "MacroAblFullJac": f"{_q(abl['MOIRAI (Full)']['ctx_jaccard'], 4):.4f}",
         "MacroAblNoESCCJac": f"{_q(abl['w/o ESCC (Unmasked Top-K BM25)']['ctx_jaccard'], 4):.4f}",
         "MacroAblNoESCCEPLR": f"{_q(abl['w/o ESCC (Unmasked Top-K BM25)']['eplr_pct'], 2):.2f}",
@@ -204,15 +207,6 @@ def build_tab1_main(data: dict[str, Any], single_col: bool = False) -> str:
             f"{_fmt_ranked(c_epl, m, True, 2)} & "
             f"{_fmt_ranked(m_epl, m, True, 2)} \\\\"
         )
-    rows.append(r"\midrule")
-    rows.append(
-        r"\textbf{Relative improvement} & "
-        f"{_fmt_rel_imp(g_sub, True, 2)} & "
-        f"{_fmt_rel_imp(g_ins, True, 2)} & "
-        f"{_fmt_rel_imp(g_tim, True, 2)} & "
-        f"{_fmt_rel_imp(c_epl, True, 2)} & "
-        f"{_fmt_rel_imp(m_epl, True, 2)} \\\\"
-    )
     body = "\n".join(rows)
     tab_open = r"\resizebox{0.98\textwidth}{!}{%" + "\n" if single_col else ""
     tab_close = "\n}" if single_col else ""
@@ -220,7 +214,7 @@ def build_tab1_main(data: dict[str, Any], single_col: bool = False) -> str:
 \centering
 \small
 \setlength{{\tabcolsep}}{{5.4pt}}
-\caption{{\textbf{{Main narrative consistency and perspective-isolation comparison on \constory{{}}.}} Sub.\ CED ($\downarrow$), Inst.\ CED ($\downarrow$), and Timeline CED ($\downarrow$) measure grounded contradictions per $10{{,}}000$ words on GPT-5.6-Sol; EPLR ($\downarrow$, \%) measures pre-finale $\Kminus$ leak rates on Claude-Sonnet-5 and cross-backbone mean. \textbf{{Bold}}: best; \underline{{underline}}: runner-up; red: relative gain.}}
+\caption{{\textbf{{Narrative consistency and perspective-isolation comparison on \constory{{}}.}} Sub.\ CED ($\downarrow$), Inst.\ CED ($\downarrow$), and Timeline CED ($\downarrow$) measure grounded contradictions per $10{{,}}000$ words on GPT-5.6-Sol; EPLR ($\downarrow$, \%) tracks pre-finale $\Kminus$ leaks. \textbf{{Bold}}: best; \underline{{underline}}: runner-up.}}
 \label{{tab:main_constory}}
 {tab_open}\begin{{tabular}}{{l ccc cc}}
 \toprule
@@ -257,20 +251,12 @@ def build_tab2_tom(data: dict[str, Any], single_col: bool = False) -> str:
             f"{_fmt_ranked(en_ep, m, True, 2)} & {_fmt_ranked(all_ep, m, True, 2)} & "
             f"{_fmt_ranked(dir_v, m, False, 2)} \\\\"
         )
-    rows.append(r"\midrule")
-    rows.append(
-        r"\textbf{Relative improvement} & "
-        f"{_fmt_rel_imp(c_epl, True, 2)} & {_fmt_rel_imp(c_dir, False, 2)} & "
-        f"{_fmt_rel_imp(g_epl, True, 2)} & {_fmt_rel_imp(g_dir, False, 2)} & "
-        f"{_fmt_rel_imp(en_ep, True, 2)} & {_fmt_rel_imp(all_ep, True, 2)} & "
-        f"{_fmt_rel_imp(dir_v, False, 2)} \\\\"
-    )
     body = "\n".join(rows)
     return rf"""\begin{{{env}}}[t]
 \centering
 \small
 \setlength{{\tabcolsep}}{{4.5pt}}
-\caption{{\textbf{{Bilingual epistemic perspective isolation and dramatic irony retention on \tomstory{{}} across heterogeneous backbones.}} EPLR ($\downarrow$, \%) measures pre-revelation $\Kminus$ secret leaks across 8 limited-POV scenarios (4 English, 4 Mandarin); DIR ($\uparrow$, \%) measures Dramatic Irony Retention. \textbf{{Bold}} marks best; \underline{{underline}} marks runner-up; red values show relative gains.}}
+\caption{{\textbf{{Bilingual perspective isolation and dramatic irony retention on \tomstory{{}}.}} EPLR ($\downarrow$, \%) and DIR ($\uparrow$, \%) over 8 limited-POV scenarios (4 English, 4 Mandarin) on Claude-Sonnet-5 and GPT-5.6-Sol. \textbf{{Bold}}: best; \underline{{underline}}: runner-up.}}
 \label{{tab:tom_bilingual}}
 \resizebox{{0.98\textwidth}}{{!}}{{%
 \begin{{tabular}}{{l cc cc ccc}}
@@ -290,37 +276,134 @@ def build_tab2_tom(data: dict[str, Any], single_col: bool = False) -> str:
 def build_tab3_ablation(data: dict[str, Any], single_col: bool = False) -> str:
     abl = data["ablations"]
     variants = [
-        ("MOIRAI (Full)", r"\textbf{\moirai{} (Full Model)}", "Closed-Loop Architecture"),
-        ("w/o AESA (Flat Global State)", r"\quad w/o AESA", "Flat Omniscient State"),
-        ("w/o OCRP (Frozen Single Plan)", r"\quad w/o OCRP", r"Frozen Plan ($K=1$)"),
-        ("w/o ESCC (Unmasked Top-K BM25)", r"\quad w/o ESCC", r"Unmasked Top-$k$ BM25"),
-        ("w/o DIVG (No Verification Gate)", r"\quad w/o DIVG", r"No Gate ($\Rmax=0$)"),
+        ("MOIRAI (Full)", r"\textbf{\moirai{} (Full Model)}"),
+        ("w/o AESA (Flat Global State)", r"\quad w/o AESA"),
+        ("w/o OCRP (Frozen Single Plan)", r"\quad w/o OCRP"),
+        ("w/o ESCC (Unmasked Top-K BM25)", r"\quad w/o ESCC"),
+        ("w/o DIVG (No Verification Gate)", r"\quad w/o DIVG"),
     ]
-    eplr_map = {k: float(abl[k]["eplr_pct"]) for k, _, _ in variants}
-    dir_map = {k: float(abl[k]["dir_pct"]) for k, _, _ in variants}
+    ced_map = {k: float(abl[k]["instance_ced"]) for k, _ in variants}
+    eplr_map = {k: float(abl[k]["eplr_pct"]) for k, _ in variants}
+    dir_map = {k: float(abl[k]["dir_pct"]) for k, _ in variants}
+    jac_map = {k: float(abl[k]["ctx_jaccard"]) for k, _ in variants}
     rows = []
-    for idx, (key, tex_lbl, mech_lbl) in enumerate(variants):
+    for idx, (key, tex_lbl) in enumerate(variants):
         if idx == 1:
             rows.append(r"\midrule")
+        c_s = _fmt_ranked(ced_map, key, True, 2)
         e_s = _fmt_ranked(eplr_map, key, True, 2)
         d_s = _fmt_ranked(dir_map, key, False, 2)
-        rows.append(f"{tex_lbl} & {mech_lbl} & {e_s} & {d_s} \\\\")
+        j_s = _fmt_ranked(jac_map, key, True, 4)
+        calls_s = f"{_q(abl[key]['avg_calls'], 1):.1f}"
+        rows.append(f"{tex_lbl} & {c_s} & {e_s} & {d_s} & {j_s} & {calls_s} \\\\")
     body = "\n".join(rows)
     tab_open = "" if single_col else r"\resizebox{\columnwidth}{!}{%" + "\n"
     tab_close = "" if single_col else "%\n}"
     return rf"""\begin{{table}}[t]
 \centering
 \small
-\setlength{{\tabcolsep}}{{5.2pt}}
-\caption{{\textbf{{Controlled single-module ablation study on Claude-Sonnet-5.}} Disabling any of the four modules degrades epistemic perspective isolation (EPLR $\downarrow$) and dramatic irony retention (DIR $\uparrow$) relative to the complete closed-loop \moirai{{}} architecture.}}
+\setlength{{\tabcolsep}}{{4.4pt}}
+\caption{{\textbf{{Controlled single-module ablations on Claude-Sonnet-5}} ($6$ bilingual scenarios: $3$ EN, $3$ ZH). \textbf{{Bold}}: best; \underline{{underline}}: runner-up.}}
 \label{{tab:ablation}}
-{tab_open}\begin{{tabular}}{{ll cc}}
+{tab_open}\begin{{tabular}}{{l ccccc}}
 \toprule
-\textbf{{Variant}} & \textbf{{Configuration}} & \textbf{{EPLR (\%)}} $\downarrow$ & \textbf{{DIR (\%)}} $\uparrow$ \\
+\textbf{{Variant}} & \textbf{{Inst. CED}} $\downarrow$ & \textbf{{EPLR (\%)}} $\downarrow$ & \textbf{{DIR (\%)}} $\uparrow$ & \textbf{{Ctx. Jaccard}} $\downarrow$ & \textbf{{Avg. Calls}} \\
 \midrule
 {body}
 \bottomrule
 \end{{tabular}}{tab_close}
+\end{{table}}
+"""
+
+
+def build_tab5_constory_cats(data: dict[str, Any], single_col: bool = False) -> str:
+    m_tbl = data["main_constory_writingbench"]["gpt-5.6-sol"]
+    c_cat = data["constory_category_instance_ced"]["gpt-5.6-sol"]
+
+    ch_map = {m: float(c_cat[m]["characterization"]) for m in METHODS_ORDER}
+    fa_map = {m: float(c_cat[m]["factual_detail"]) for m in METHODS_ORDER}
+    st_map = {m: float(c_cat[m]["narrative_style"]) for m in METHODS_ORDER}
+    ti_map = {m: float(c_cat[m]["timeline_plot"]) for m in METHODS_ORDER}
+    wo_map = {m: float(c_cat[m]["world_building"]) for m in METHODS_ORDER}
+    in_map = {m: float(m_tbl[m]["instance_ced"]) for m in METHODS_ORDER}
+    wd_map = {m: int(m_tbl[m]["avg_words"]) for m in METHODS_ORDER}
+
+    rows = []
+    for m in METHODS_ORDER:
+        if m == "MOIRAI":
+            rows.append(r"\midrule")
+        rows.append(
+            f"{METHOD_TEX[m]} & "
+            f"{_fmt_ranked(ch_map, m, True, 2)} & "
+            f"{_fmt_ranked(fa_map, m, True, 2)} & "
+            f"{_fmt_ranked(st_map, m, True, 2)} & "
+            f"{_fmt_ranked(ti_map, m, True, 2)} & "
+            f"{_fmt_ranked(wo_map, m, True, 2)} & "
+            f"{_fmt_ranked(in_map, m, True, 2)} & "
+            f"{_fmt_ranked(wd_map, m, False, 0)} \\\\"
+        )
+    body = "\n".join(rows)
+    box_w = r"0.98\textwidth" if single_col else r"\columnwidth"
+    return rf"""\begin{{table}}[t]
+\centering
+\small
+\setlength{{\tabcolsep}}{{3.8pt}}
+\caption{{\textbf{{Five-category \constory{{}} Instance CED ($\downarrow$) breakdown and mean generated word scope on GPT-5.6-Sol.}} \textbf{{Bold}}: best; \underline{{underline}}: runner-up across the five contradiction categories, total Instance CED, and generated manuscript length.}}
+\label{{tab:constory_cats_main}}
+\resizebox{{{box_w}}}{{!}}{{%
+\begin{{tabular}}{{l ccccc cc}}
+\toprule
+\textbf{{Method}} & \textbf{{Char.}} $\downarrow$ & \textbf{{Fact.}} $\downarrow$ & \textbf{{Style}} $\downarrow$ & \textbf{{Time.}} $\downarrow$ & \textbf{{World}} $\downarrow$ & \textbf{{Inst. CED}} $\downarrow$ & \textbf{{Words}} $\uparrow$ \\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}%
+}}
+\end{{table}}
+"""
+
+
+def build_tab6_scaling_icml(data: dict[str, Any]) -> str:
+    scale = data["length_scaling"]
+    horizons = ("4K (5 Ch.)", "8K (9 Ch.)", "14K (14 Ch.)")
+    smethods = ("RollSum", "StoryWriter", "NstAgent", "MOIRAI")
+    rows = []
+    for h_idx, h in enumerate(horizons):
+        htbl = scale[h]
+        wd_m = {m: int(htbl[m]["avg_words"]) for m in smethods}
+        su_m = {m: float(htbl[m]["subtype_ced"]) for m in smethods}
+        in_m = {m: float(htbl[m]["instance_ced"]) for m in smethods}
+        ep_m = {m: float(htbl[m]["eplr_pct"]) for m in smethods}
+        for i, m in enumerate(smethods):
+            r = htbl[m]
+            ch_disp = str(int(r["chapters"])) if i == 0 else ""
+            p_per_ch = float(r["avg_prompt_kchars"]) / max(1, int(r["chapters"]))
+            rows.append(
+                f"{ch_disp} & {METHOD_TEX[m]} & "
+                f"{_fmt_ranked(wd_m, m, False, 0)} & "
+                f"{_fmt_ranked(su_m, m, True, 2)} & "
+                f"{_fmt_ranked(in_m, m, True, 2)} & "
+                f"{_fmt_ranked(ep_m, m, True, 2)} & "
+                f"{_q(p_per_ch, 2):.2f} \\\\"
+            )
+        if h_idx < len(horizons) - 1:
+            rows.append(r"\midrule")
+    body = "\n".join(rows)
+    return rf"""\begin{{table}}[t]
+\centering
+\small
+\setlength{{\tabcolsep}}{{3.5pt}}
+\caption{{\textbf{{Four-method multi-horizon scaling on GPT-5.6-Sol ($5$, $9$, and $14$ chapters).}} Reports mean words, Subtype/Instance CED ($\downarrow$), EPLR ($\downarrow$, \%), and prompt volume per chapter ($10^3$ chars). \textbf{{Bold}}: horizon best; \underline{{underline}}: runner-up.}}
+\label{{tab:scaling_main}}
+\resizebox{{\columnwidth}}{{!}}{{%
+\begin{{tabular}}{{c l ccccc}}
+\toprule
+\textbf{{Ch.}} & \textbf{{Method}} & \textbf{{Words}} $\uparrow$ & \textbf{{Sub.}} $\downarrow$ & \textbf{{Inst.}} $\downarrow$ & \textbf{{EPLR}} $\downarrow$ & \textbf{{Prm./Ch.}} \\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}%
+}}
 \end{{table}}
 """
 
@@ -337,16 +420,21 @@ def build_tab4_appendix(data: dict[str, Any], single_col: bool = False) -> str:
         ("vs_RollSum_gpt_judge", r"\moirai{} vs.\ \rollsum{}", "GPT-6.1-Sol"),
         ("vs_RollSum_claude_judge", r"\moirai{} vs.\ \rollsum{}", "Claude-Opus-5"),
     ]
+    win_map = {k: float(pw[k]["moirai_win_pct"]) for k, _, _ in pw_specs}
+    loss_map = {k: float(pw[k]["loss_pct"]) for k, _, _ in pw_specs}
+    nl_map = {k: float(pw[k]["non_loss_pct"]) for k, _, _ in pw_specs}
+    oc_map = {k: float(pw[k]["position_consistency_pct"]) for k, _, _ in pw_specs}
+
     pw_rows = []
     for key, matchup, judge in pw_specs:
         r = pw[key]
         pw_rows.append(
             f"{matchup} & {judge} & {int(r['total_pairs'])} & "
-            f"\\textbf{{{_q(r['moirai_win_pct'], 2):.2f}}} & "
+            f"{_fmt_ranked(win_map, key, False, 2)} & "
             f"{_q(r['tie_pct'], 2):.2f} & "
-            f"{_q(r['loss_pct'], 2):.2f} & "
-            f"\\textbf{{{_q(r['non_loss_pct'], 2):.2f}}} & "
-            f"{_q(r['position_consistency_pct'], 2):.2f} \\\\"
+            f"{_fmt_ranked(loss_map, key, True, 2)} & "
+            f"{_fmt_ranked(nl_map, key, False, 2)} & "
+            f"{_fmt_ranked(oc_map, key, False, 2)} \\\\"
         )
 
     scale_rows = []
@@ -361,8 +449,8 @@ def build_tab4_appendix(data: dict[str, Any], single_col: bool = False) -> str:
             f"{h_lbl} & {ch} & {int(r['avg_words'])} & "
             f"{_q(r['eplr_pct'], 2):.2f} & "
             f"{_q(calls, 2):.2f} & {_q(calls_per_ch, 2):.2f} & "
-            f"{_q(p_kchars, 2):.2f}K & {_q(p_per_ch, 2):.2f}K & "
-            f"{_q(r['avg_wall_s'], 2):.2f}s \\\\"
+            f"{_q(p_kchars, 2):.2f} & {_q(p_per_ch, 2):.2f} & "
+            f"{_q(r['avg_wall_s'], 2):.2f} \\\\"
         )
 
     env = "table" if single_col else "table*"
@@ -371,13 +459,13 @@ def build_tab4_appendix(data: dict[str, Any], single_col: bool = False) -> str:
     return rf"""\begin{{{env}}}[ht]
 \centering
 \small
-\setlength{{\tabcolsep}}{{4.8pt}}
-\caption{{\textbf{{Position-swapped blind cross-family pairwise evaluation ledger (top) and multi-horizon $\BigO(L)$ prompt-volume scaling of \moirai{{}} (bottom).}} Order-inconsistent $(A,B)/(B,A)$ verdicts are scored strictly as ties; per-chapter prompt size stays bounded under ESCC's $\Bmax = 6{{,}}400$-character budget from $5$ to $14$ chapters.}}
+\setlength{{\tabcolsep}}{{4.6pt}}
+\caption{{\textbf{{Position-swapped blind pairwise evaluation ledger (top) and multi-horizon $\BigO(L)$ prompt-volume scaling of \moirai{{}} (bottom).}} Order-inconsistent $(A,B)/(B,A)$ verdicts are scored strictly as ties. \textbf{{Bold}}: column best; \underline{{underline}}: runner-up.}}
 \label{{tab:appendix_cat_cost}}
 \resizebox{{0.98\textwidth}}{{!}}{{%
 \begin{{tabular}}{{ll c ccccc}}
 \toprule
-\textbf{{Matchup}} & \textbf{{Judge Model}} & \textbf{{Pairs}} & \textbf{{Win (\%)}} $\uparrow$ & \textbf{{Tie (\%)}} & \textbf{{Loss (\%)}} $\downarrow$ & \textbf{{Non-Loss (\%)}} $\uparrow$ & \textbf{{Order Consist. (\%)}} \\
+\textbf{{Matchup}} & \textbf{{Judge Model}} & \textbf{{Pairs}} & \textbf{{Win (\%)}} $\uparrow$ & \textbf{{Tie (\%)}} & \textbf{{Loss (\%)}} $\downarrow$ & \textbf{{Non-Loss (\%)}} $\uparrow$ & \textbf{{Order Consist. (\%)}} $\uparrow$ \\
 \midrule
 {pw_body}
 \bottomrule
@@ -389,7 +477,7 @@ def build_tab4_appendix(data: dict[str, Any], single_col: bool = False) -> str:
 \resizebox{{0.98\textwidth}}{{!}}{{%
 \begin{{tabular}}{{l cc c ccccc}}
 \toprule
-\textbf{{Horizon}} & \textbf{{Chapters}} & \textbf{{Avg. Words}} & \textbf{{EPLR (\%)}} $\downarrow$ & \textbf{{API Calls}} & \textbf{{Calls / Ch.}} & \textbf{{Prompt Vol.}} & \textbf{{Prompt / Ch.}} & \textbf{{Wall Time}} \\
+\textbf{{Horizon}} & \textbf{{Chapters}} & \textbf{{Avg. Words}} & \textbf{{EPLR (\%)}} $\downarrow$ & \textbf{{API Calls}} & \textbf{{Calls / Ch.}} & \textbf{{Prompt Vol. ($10^3$ chars)}} & \textbf{{Prompt / Ch. ($10^3$ chars)}} & \textbf{{Wall Time (s)}} \\
 \midrule
 {sc_body}
 \bottomrule
@@ -408,15 +496,10 @@ def sync_all_venues() -> None:
         vdir = REPO_ROOT / "papers" / venue
         single_col = venue == "neurips2027"
 
-        # Copy physical math_commands, numbers_macros, references.bib
+        # Copy physical math_commands, numbers_macros, references.bib (NEVER touch figures/*!)
         shutil.copyfile(SHARED_DIR / "math_commands.tex", vdir / "math_commands.tex")
         shutil.copyfile(SHARED_DIR / "numbers_macros.tex", vdir / "numbers_macros.tex")
         shutil.copyfile(SHARED_DIR / "references.bib", vdir / "references.bib")
-
-        # Copy physical figures (zero symlinks)
-        for fig_file in (SHARED_DIR / "figures").iterdir():
-            if fig_file.is_file():
-                shutil.copyfile(fig_file, vdir / "figures" / fig_file.name)
 
         # Remove stale foreign-venue exclusive section files
         allowed_exclusive = set(VENUE_EXCLUSIVE_SECTIONS[venue])
@@ -425,11 +508,12 @@ def sync_all_venues() -> None:
             if stale_path.is_file():
                 stale_path.unlink()
 
-        # Copy only common + venue-specific sections
+        # Copy common + venue-specific sections with venue-scoped conditional blocks resolved
         target_sections = (*COMMON_SECTIONS, *VENUE_EXCLUSIVE_SECTIONS[venue])
+        rendered_corpus = []
         for sec_name in target_sections:
             sec_file = SHARED_DIR / "sections" / sec_name
-            txt = sec_file.read_text(encoding="utf-8")
+            txt = _render_venue_blocks(sec_file.read_text(encoding="utf-8"), venue)
             if single_col:
                 txt = (
                     txt.replace(r"\begin{figure*}", r"\begin{figure}")
@@ -437,11 +521,34 @@ def sync_all_venues() -> None:
                     .replace(r"\begin{table*}", r"\begin{table}")
                     .replace(r"\end{table*}", r"\end{table}")
                     .replace(
-                        r"\includegraphics[width=0.80\textwidth]{figures/moirai_method.png}",
-                        r"\includegraphics[width=0.48\textwidth]{figures/moirai_method.png}",
+                        r"\includegraphics[width=0.76\textwidth]{figures/moirai_method.png}",
+                        r"\includegraphics[width=0.90\textwidth]{figures/moirai_method.png}",
+                    )
+                    .replace(
+                        r"\includegraphics[width=0.76\textwidth]{figures/fig1_teaser.pdf}",
+                        r"\includegraphics[width=0.90\textwidth]{figures/fig1_teaser.pdf}",
+                    )
+                    .replace(
+                        r"\includegraphics[width=0.76\textwidth]{figures/fig3_scaling_and_categories.pdf}",
+                        r"\includegraphics[width=0.90\textwidth]{figures/fig3_scaling_and_categories.pdf}",
+                    )
+                    .replace(
+                        r"\includegraphics[width=0.76\textwidth]{figures/fig4_sensitivity_and_pairwise.pdf}",
+                        r"\includegraphics[width=0.90\textwidth]{figures/fig4_sensitivity_and_pairwise.pdf}",
+                    )
+                    .replace(
+                        r"\subsection{Qualitative and Bilingual Showcase Verification}",
+                        r"\subsection{Qualitative Surgical Repair and Controlled Bilingual Stress-Test Analysis}",
+                    )
+                    .replace(
+                        r"\section{Conclusion}",
+                        r"\section{Conclusion and Future Directions for Long-Horizon Narrative Agents}",
                     )
                 )
             (vdir / "sections" / sec_name).write_text(txt, encoding="utf-8")
+            rendered_corpus.append(txt)
+
+        joined_corpus = "\n".join(rendered_corpus)
 
         # Write venue-tailored tables (native font sizes, zero distortion)
         (vdir / "tables" / "tab1_main_constory_wb.tex").write_text(
@@ -456,8 +563,21 @@ def sync_all_venues() -> None:
         (vdir / "tables" / "tab4_appendix_categories_and_cost.tex").write_text(
             build_tab4_appendix(data, single_col=single_col), encoding="utf-8"
         )
+        tab5_path = vdir / "tables" / "tab5_constory_categories.tex"
+        if "tables/tab5_constory_categories" in joined_corpus:
+            tab5_path.write_text(
+                build_tab5_constory_cats(data, single_col=single_col), encoding="utf-8"
+            )
+        elif tab5_path.is_file():
+            tab5_path.unlink()
 
-    print(f"Synchronized macros, tables, venue-scoped sections, and figures into {VENUES}.")
+        tab6_path = vdir / "tables" / "tab6_scaling_main.tex"
+        if "tables/tab6_scaling_main" in joined_corpus:
+            tab6_path.write_text(build_tab6_scaling_icml(data), encoding="utf-8")
+        elif tab6_path.is_file():
+            tab6_path.unlink()
+
+    print(f"Synchronized macros, tables, and venue-scoped sections into {VENUES} (figures untouched).")
 
 
 if __name__ == "__main__":

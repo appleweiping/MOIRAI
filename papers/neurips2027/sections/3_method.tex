@@ -4,21 +4,21 @@
 \subsection{Problem Formulation and Overview}
 \label{sec:formulation}
 
-Given narrative specification $\mathcal{X} = (p, \Actors, \Locs, \mathcal{R}, \Facts_0, \Fqueue_0, T, L_{\mathrm{target}})$---comprising premise $p$, cast $\Actors$, spatial graph $\mathcal{G}_{\Locs}$, world laws $\mathcal{R}$, initial facts $\Facts_0$, obligations $\Fqueue_0$, chapter count $T$, and word target $L_{\mathrm{target}}$---we sequentially generate chapters $Y = (c_1, \dots, c_T)$ with $\sum_{t=1}^{T} |c_t| \approx L_{\mathrm{target}}$. Each chapter $c_t$ follows scheduled narrator $a_t \in \Actors$ under three invariants: (i) \emph{causal continuity} over entity states, topology, and $\mathcal{R}$; (ii) \emph{epistemic non-leakage}, confining $c_t$ to information known by $a_t$ at step $t$; and (iii) \emph{obligation liveness}, closing each hook $h \in \Fqueue_t$ within $[t_{\min}(h), t_{\max}(h)]$.
+Given narrative specification $\mathcal{X} = (p, \Actors, \mathcal{G}_{\Locs}, \mathcal{R}, \Facts_0, \Fqueue_0, T, L)$---comprising premise $p$, cast $\Actors$, spatial topology graph $\mathcal{G}_{\Locs} = (\Locs, E_{\Locs})$ over locations $\Locs$ and edges $E_{\Locs}$, world laws $\mathcal{R}$, initial facts $\Facts_0$, foreshadowing obligations $\Fqueue_0$, chapter horizon $T$, and target manuscript word length $L$---we sequentially generate chapters $Y = (c_1, \dots, c_T)$ satisfying $\sum_{t=1}^{T} |c_t| \approx L$. Each chapter $c_t$ follows scheduled narrator $a_t \in \Actors$ under three invariants: (i) \emph{causal continuity} over entity states, $\mathcal{G}_{\Locs}$, and $\mathcal{R}$; (ii) \emph{perspective non-leakage}, confining $c_t$ to information accessible to $a_t$ at step $t$; and (iii) \emph{obligation liveness}, closing each hook $h \in \Fqueue_t$ within $[t_{\min}(h), t_{\max}(h)]$.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.48\textwidth]{figures/moirai_method.png}
-    \caption{\textbf{Overview of the \moirai{} architecture.} At chapter $t$, \textbf{AESA} replays event log $\Elog_{t-1}$ to materialize physical states, four-state epistemic tensor $\Ktensor_{t-1}(a,f)$, and obligation queue $\Fqueue_{t-1}$. \textbf{OCRP} rolls out $K$ candidate branches $B_t^{(1..K)}$ and selects $B_t^{*}$ under pacing, logistic obligation hazard $\Uhazard(h,t)$, irony, and canon-precheck scoring. \textbf{ESCC} masks secrets $\Kminus$ and packs a POV-safe context slate $C_t$ within budget $\Bmax$ for \textbf{Clotho}, while \textbf{DIVG} audits $c_t$ for surgical span repair ($r \le \Rmax$) prior to committing $\Sstate_t$.}
+    \includegraphics[width=0.90\textwidth]{figures/moirai_method.png}
+    \caption{\textbf{Overview of the \moirai{} architecture.} \textbf{AESA} replays $\Elog_{t-1}$ and projects $\Ktensor_{t-1}(a,f)$; \textbf{OCRP} scores branches $B_1, \dots, B_K$ via $S(B_k)$ to pick $B_t^*$; \textbf{ESCC} masks $\Kminus$ under $\Bmax$ for \textbf{Clotho}; \textbf{DIVG} repairs $c_t$ ($r \le \Rmax$) before sealing $\Sstate_t$.}
     \label{fig:method}
 \end{figure}
 
-As shown in Figure~\ref{fig:method}, \moirai{} tracks $\Sstate_t = (\Elog_t, \Ktensor_t, \Fqueue_t, \Mhash_t)$ across four training-free modules: (1) \textbf{Asymmetric Epistemic State Automaton (AESA)}, (2) \textbf{Obligation-Guided Counterfactual Rollout Planner (OCRP)}, (3) \textbf{Epistemic-Safe Submodular Context Compiler (ESCC)} with the \textbf{Clotho} weaver, and (4) the \textbf{Dual-Channel Invariant Verification Gate (DIVG)} for surgical span repair and cryptographic ledger commitment.
+As shown in Figure~\ref{fig:method}, \moirai{} tracks canonical state $\Sstate_t = (\Elog_t, \Ktensor_t, \Fqueue_t, \Mhash_t)$---append-only event log $\Elog_t$, character-by-fact belief tensor $\Ktensor_t$, obligation queue $\Fqueue_t$, and SHA-256 Merkle digest $\Mhash_t$---across four training-free modules. At chapter $t$, \textbf{AESA} replays $\Elog_{t-1}$ to materialize physical states and narrator $a_t$'s perspective view $\Pipov(a_t, t)$; \textbf{OCRP} rolls out candidate branches $\{B_1, \dots, B_K\}$ and selects winning branch $B_t^{*}$; \textbf{ESCC} packs a POV-safe context slate $C_t$ within character budget $\Bmax$ for the \textbf{Clotho} weaver; and \textbf{DIVG} audits $c_t$ for surgical span repair prior to committing $\Sstate_t$.
 
-\subsection{Asymmetric Epistemic Automaton}
+\subsection{Asymmetric Epistemic State Automaton}
 \label{sec:aesa}
 
-Rather than overwriting mutable text summaries \citep{wan2026nstagent}, AESA logs world evolution as an append-only stream of typed events $\Elog_t = \langle e_1, \dots, e_{m_t} \rangle$, where $e = (\tau, \kappa, s, \pi, v_{\mathrm{old}}, v_{\mathrm{new}}, \ell, W_e)$ records chapter $\tau \le t$, kind $\kappa$, entity $s$, predicate $\pi$, delta $(v_{\mathrm{old}} \to v_{\mathrm{new}})$, location $\ell \in \Locs$, and witnesses $W_e \subseteq \Actors$ for deterministic replay $\Psi(\Elog_t)$. To separate objective canon from private belief, AESA maintains $\Ktensor_t : \Actors \times \Facts_t \to \Omega$ over $\Omega = \{\mathrm{wit}, \mathrm{susp}, \mathrm{mis}, \mathrm{unk}\}$, storing false belief $\mu_t(a, f)$ whenever $\Ktensor_t(a, f) = \mathrm{mis}$. Given narrator $a_t$, co-present cast $P_t$, secrecy $\sigma(f) \in [0, 1]$ (threshold $\tau_{\mathrm{sec}}$), and scheduled revelations $R_t$, $\Pipov(a_t, t)$ partitions $\Facts_t$ into three disjoint subsets via Equation~\eqref{eq:partition}:
+Rather than overwriting mutable summaries \citep{wan2026nstagent}, AESA logs world evolution as an append-only stream of typed events $\Elog_t = \langle e_1, \dots, e_{m_t} \rangle$, where $e = (\tau, \kappa, s, \pi, v_{\mathrm{old}}, v_{\mathrm{new}}, \ell, W_e)$ records chapter $\tau \le t$, kind $\kappa$, entity $s$, predicate $\pi$, delta $(v_{\mathrm{old}} \to v_{\mathrm{new}})$, location $\ell \in \Locs$, and witnesses $W_e \subseteq \Actors$ for deterministic replay $\Psi(\Elog_t)$. Each fact $f \in \Facts_t$ carries ground-truth payload $g(f)$, secrecy $\sigma(f) \in [0, 1]$, and multi-token lexical witnesses $W_{\mathrm{lex}}(f)$. AESA maintains $\Ktensor_t : \Actors \times \Facts_t \to \Omega$ over $\Omega = \{\mathrm{wit}, \mathrm{susp}, \mathrm{mis}, \mathrm{unk}\}$, storing false belief $\mu_t(a, f)$ whenever $\Ktensor_t(a, f) = \mathrm{mis}$. Given narrator $a_t$, co-present cast $P_t \subseteq \Actors$, threshold $\tau_{\mathrm{sec}}$, and scheduled revelations $R_t \subseteq \Facts_t$, AESA projects $\Facts_t$ into a three-part perspective view $\Pipov(a_t, t) = (\Kplus, \Mset, \Kminus)$ via Equation~\eqref{eq:partition}:
 \begin{equation}
 \begin{aligned}
     \Kplus &= \{ f \in \Facts_t \mid \Ktensor_{t-1}(a_t, f) \in \{\mathrm{wit}, \mathrm{susp}\} \\
@@ -30,32 +30,32 @@ Rather than overwriting mutable text summaries \citep{wan2026nstagent}, AESA log
 \end{aligned}
 \label{eq:partition}
 \end{equation}
-AESA also extracts co-located irony pairs $\mathcal{I}_t = \{(f, a_{\mathrm{know}}, a_t) \mid a_{\mathrm{know}} \in P_t, \Ktensor_{t-1}(a_{\mathrm{know}}, f) = \mathrm{wit}, \Ktensor_{t-1}(a_t, f) \in \{\mathrm{unk}, \mathrm{mis}\}\}$ for subtext cues without disclosing $f$, sealing $\Mhash_t$ via SHA-256.
+AESA also extracts co-located irony triples $\mathcal{I}_t = \{(f, a_{\mathrm{know}}, a_t) \mid a_{\mathrm{know}} \in P_t, \Ktensor_{t-1}(a_{\mathrm{know}}, f) = \mathrm{wit}, \Ktensor_{t-1}(a_t, f) \in \{\mathrm{unk}, \mathrm{mis}\}\}$ for anonymized subtext cues without disclosing $g(f)$, sealing $\Mhash_t$ via SHA-256.
 
 \begin{proposition}[Epistemic Non-Interference]
 \label{prop:noninterference}
 Let $\mathcal{P}_t = \Gamma(\Pipov(a_t, t), C_t, B_t^{*})$ denote the weaver prompt built under Equation~\eqref{eq:partition}. For any secret $f \in \Kminus$ whose lexical witnesses $W_{\mathrm{lex}}(f)$ are disjoint from $\Kplus \cup \Mset$, varying ground-truth payload $g(f) \mapsto g'(f)$ leaves $\mathcal{P}_t$ bit-identical, guaranteeing zero conditional mutual information \mbox{$I(c_t ; g(f) \mid \mathcal{P}_t) = 0$}.
 \end{proposition}
-Proof appears in Appendix~\ref{app:proofs}, ensuring structural information hiding before decoding.
+Intuitively, $\Gamma$ serializes ground-truth payloads solely from $\Kplus$, emits fixed subjective strings $\mu_{t-1}$ for $\Mset$, and strips $W_{\mathrm{lex}}(f)$ from lookback spans in $C_t$, leaving every prompt token invariant to $g(f)$. Stateless decoding thus forms a Markov chain $g(f) \to \mathcal{P}_t \to c_t$ blocking pre-revelation leaks prior to generation, as formally derived in Appendix~\ref{app:proofs} and our companion technical report (\texttt{MOIRAI\_\allowbreak Technical\_\allowbreak Report.pdf}).
 
 \subsection{Obligation-Guided Rollout Planner}
 \label{sec:ocrp}
 
-At chapter $t$, OCRP samples $K$ counterfactual trajectories $\{B_t^{(1)}, \dots, B_t^{(K)}\}$ conditioned on $\Psi(\Elog_{t-1})$, proposing scene beats, deltas $(\Delta\Elog_k, \Delta\Ktensor_k)$, and advanced hooks $H_k \subseteq \Fqueue_{t-1}$. Setting $\Uhazard(h, t) = 0$ if $t < t_{\mathrm{plant}}$ or $h$ is closed, each open hook $h = (t_{\mathrm{plant}}, t_{\min}, t_{\max}, \omega_h)$ with progress $z_h(t) = (t - t_{\mathrm{plant}}) / \max(1, t_{\max} - t_{\mathrm{plant}})$ follows the logistic hazard in Equation~\eqref{eq:hazard}:
+At chapter $t$, OCRP samples $K$ counterfactual branches $\{B_1, \dots, B_K\}$ conditioned on $\Psi(\Elog_{t-1})$, proposing scene beats, deltas $(\Delta\Elog_k, \Delta\Ktensor_k)$, and advanced hooks $H_k \subseteq \Fqueue_{t-1}$. Setting $\Uhazard(h, t) = 0$ if $t < t_{\mathrm{plant}}$ or $h$ is closed, each open hook $h = (t_{\mathrm{plant}}, t_{\min}, t_{\max}, \omega_h)$ with progress $z_h(t) = (t - t_{\mathrm{plant}}) / \max(1, t_{\max} - t_{\mathrm{plant}})$ follows the logistic hazard in Equation~\eqref{eq:hazard}:
 \begin{equation}
     \Uhazard(h, t) = \min\!\left(1,\; \frac{\omega_h\,\eta(t)}{1 + \exp\!\big({-\kappa}(z_h(t) - z_0)\big)}\right),
 \label{eq:hazard}
 \end{equation}
-with steepness $\kappa > 0$, inflection $z_0 \in (0, 1)$, and overdue boost $\eta(t) = \eta_{\mathrm{due}} \ge 1$ for $t \ge t_{\max}$ (else $1$). OCRP then evaluates each candidate branch $B_k$ under the composite objective in Equation~\eqref{eq:scorer}:
+with steepness $\kappa > 0$, inflection $z_0 \in (0, 1)$, and overdue boost $\eta(t) = \eta_{\mathrm{due}} \ge 1$ for $t \ge t_{\max}$ (else $1$). OCRP scores each branch $B_k$ via $S(B_k)$ in Equation~\eqref{eq:scorer}:
 \begin{equation}
 \begin{aligned}
-    \mathcal{S}(B_k) &= \alpha\,\Phi_{\mathrm{pace}}(B_k, t) + \beta\,\Phi_{\mathrm{ob}}(B_k, t) \\
-    &\quad + \gamma\,I(\Ktensor_{t-1}, B_k) + \zeta\,Q_{\mathrm{arb}}(B_k) \\
+    S(B_k) &= \alpha\,\Phi_{\mathrm{pace}}(B_k, t) + \beta\,\Phi_{\mathrm{ob}}(B_k, t) \\
+    &\quad + \gamma\,I_{\mathrm{irony}}(\Ktensor_{t-1}, B_k) + \zeta\,Q_{\mathrm{arb}}(B_k) \\
     &\quad - \delta\,V_{\mathrm{pre}}(B_k, \Sstate_{t-1}),
 \end{aligned}
 \label{eq:scorer}
 \end{equation}
-combining pacing fit $\Phi_{\mathrm{pace}} = \max(0, 1 - \lambda_{\mathrm{pace}}|\hat{T}(B_k) - \Tstar(t)|)$, obligation payoff $\Phi_{\mathrm{ob}} = \min(1, \sum_{h \in H_k} w_{\mathrm{act}}(h)\Uhazard(h, t))$, irony yield $I(\Ktensor_{t-1}, B_k)$, arbiter quality $Q_{\mathrm{arb}}(B_k)$, and canon-precheck penalty $V_{\mathrm{pre}}(B_k, \Sstate_{t-1})$ to choose $B_t^{*} = \arg\max_{k \in [K]} \mathcal{S}(B_k)$.
+combining pacing fit $\Phi_{\mathrm{pace}} = \max(0, 1 - \lambda_{\mathrm{pace}}|\hat{T}(B_k) - \Tstar(t)|)$, obligation payoff $\Phi_{\mathrm{ob}} = \min(1, \sum_{h \in H_k} w_{\mathrm{act}}(h)\Uhazard(h, t))$, dramatic irony yield $I_{\mathrm{irony}}(\Ktensor_{t-1}, B_k)$, arbiter quality $Q_{\mathrm{arb}}(B_k)$, and canon-precheck penalty $V_{\mathrm{pre}}(B_k, \Sstate_{t-1})$ to pick $B_t^{*} = \arg\max_{k \in [K]} S(B_k)$.
 
 \subsection{Epistemic-Safe Context Compiler}
 \label{sec:escc}
@@ -72,11 +72,11 @@ over active target elements $\mathcal{Q}(B_t^{*})$, binary coverage $\psi(s, e)$
 
 \begin{proposition}[Submodular Coverage and $\BigO(L)$ Scaling]
 \label{prop:submodular}
-For $w_e, \lambda_{\mathrm{rel}} \ge 0$, $F_t : 2^{\Uplus} \to \mathbb{R}_{\ge 0}$ in Equation~\eqref{eq:submodular} is monotone non-decreasing and submodular with $F_t(\emptyset) = 0$. Cost-scaled greedy selection paired with the best singleton achieves a $(1 - e^{-1/2})$ budgeted guarantee (and $(1 - 1/e)$ for uniform costs), bounding prompt size by $|C_t| \le \Bmax$ for $\BigO(L)$ total prompt complexity across an $L$-word multi-chapter generated novel.
+For $w_e, \lambda_{\mathrm{rel}} \ge 0$, $F_t : 2^{\Uplus} \to \mathbb{R}_{\ge 0}$ in Equation~\eqref{eq:submodular} is monotone non-decreasing and submodular with $F_t(\emptyset) = 0$. Cost-scaled greedy selection paired with the best singleton achieves a $(1 - e^{-1/2})$ budgeted guarantee (and $(1 - 1/e)$ for uniform costs), bounding prompt size by $|C_t| \le \Bmax$ for $\BigO(L)$ total prompt complexity across length $L$.
 \end{proposition}
-Proof is in Appendix~\ref{app:proofs}. Practically, greedy gain $\Gain(s \mid S)$ subtracts a bounded Jaccard diversity regularizer $\lambda_{\mathrm{jac}} \max_{s' \in S} J(s, s')$ scaled by $\max(c_0, c(s))^{\rho}$ while preserving $|C_t| \le \Bmax$, after which \textbf{Clotho} drafts $c_t \sim \pi_{\theta}(\cdot \mid B_t^{*}, C_t, \Pipov(a_t, t))$.
+Intuitively, max-coverage indicators over target entities and hooks exhibit diminishing returns while non-negative BM25F terms add a monotone modular prior. Enforcing $|C_t| \le \Bmax$ prevents quadratic prefix growth across long horizons, as formally derived in Appendix~\ref{app:proofs} and our companion technical report (\texttt{MOIRAI\_\allowbreak Technical\_\allowbreak Report.pdf}). Practically, greedy gain $\Gain(s \mid S)$ subtracts a Jaccard regularizer $\lambda_{\mathrm{jac}} \max_{s' \in S} J(s, s')$ under $\max(c_0, c(s))^{\rho}$ while preserving $|C_t| \le \Bmax$, after which \textbf{Clotho} drafts $c_t \sim \pi_{\theta}(\cdot \mid B_t^{*}, C_t, \Pipov(a_t, t))$.
 
 \subsection{Dual-Channel Verification Gate}
 \label{sec:divg}
 
-Before state commit, DIVG audits $c_t$ across (1) a zero-cost \textbf{deterministic automaton channel} checking $\Kminus$ witness absence, entity liveness under $\Psi(\Elog_{t-1})$, reachability in $\mathcal{G}_{\Locs}$, and cadence bounds, and (2) an \textbf{adversarial prosecutor channel} prompting an independent auditor on $(\Psi(\Elog_{t-1}), \Kminus, \mathcal{R})$ for grounded repair directives. All backbone parameters $\theta$ remain frozen (\textbf{training-free}). When $\mathcal{V}_t = \emptyset$ on the initial draft, DIVG commits immediately without repair overhead; on blocking findings $\mathcal{V}_t \neq \emptyset$, Clotho runs at most $\Rmax$ rounds of \emph{surgical span repair} on flagged paragraphs before AESA commits $(\Delta\Elog_t, \Delta\Ktensor_t, \Delta\Fqueue_t)$ and seals $\Mhash_t$ (Appendix~\ref{app:protocol}), bounding per-chapter cost to $2 + \Rmax$ calls ($\BigO(L)$ total). Next, we evaluate \moirai{} across consistency, epistemic-safety, ablation, and scaling benchmarks in Section~\ref{sec:experiments}.
+Before state commit, DIVG audits $c_t$ across (1) a zero-cost \textbf{deterministic automaton channel} checking $\Kminus$ witness absence, entity liveness under $\Psi(\Elog_{t-1})$, reachability in $\mathcal{G}_{\Locs}$, and cadence bounds, and (2) an \textbf{adversarial prosecutor channel} prompting an independent auditor on $(\Psi(\Elog_{t-1}), \Kminus, \mathcal{R})$ for grounded repair directives. All backbone parameters $\theta$ remain frozen (\textbf{training-free}). When $\mathcal{V}_t = \emptyset$ on the initial draft, DIVG commits immediately; on blocking findings $\mathcal{V}_t \neq \emptyset$, Clotho runs at most $\Rmax$ rounds of \emph{surgical span repair} on flagged paragraphs before AESA commits $(\Delta\Elog_t, \Delta\Ktensor_t, \Delta\Fqueue_t)$ and seals $\Mhash_t$ (Appendix~\ref{app:protocol}), bounding per-chapter cost to $2 + \Rmax$ calls for linear $\BigO(L)$ total runtime complexity.

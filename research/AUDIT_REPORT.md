@@ -3,8 +3,8 @@
 | Venue Package | Overall Gate | Main Body Pages | Total Pages (incl. Refs & Appendix) |
 | --- | --- | --- | --- |
 | `papers/acl2027/main.pdf` | **PASS** | 8 | 14 |
-| `papers/icml2027/main.pdf` | **PASS** | 8 | 13 |
-| `papers/neurips2027/main.pdf` | **PASS** | 9 | 17 |
+| `papers/icml2027/main.pdf` | **PASS** | 8 | 14 |
+| `papers/neurips2027/main.pdf` | **PASS** | 9 | 18 |
 
 ## Detailed Contract Verification: `ACL2027`
 
@@ -14,7 +14,7 @@
 | C02 Clean LaTeX & BibTeX Compilation | PASS | `compiled=True, bib_warnings=0, rerun_warn=False` |
 | C03 Zero Undefined Citations/Refs/Hyperref Warnings | PASS | `undef_cites=0, undef_refs=0, hyperref_warn=0, ??=False` |
 | C04 Main Body <= 8 Pages | PASS | `main_body_end_page=8, total_pages=14` |
-| C05 Abundant Supplementary Appendix (>= 3 Pages) | PASS | `post_main_pages=6` |
+| C05 Abundant Supplementary Appendix (>= 3 Pages) | PASS | `post_main_pages=5` |
 | C06 Exact MODEL: Title Convention | PASS | `MOIRAI: prefix verified` |
 | C07 6-Sentence Structured Abstract & Connectors | PASS | `sentences=6, connectors=True` |
 | C08 Venue Mandatory Sections & Anonymous URL | PASS | `markers=['Limitations', 'Ethical Considerations'], anon_url=True` |
@@ -33,7 +33,7 @@
 | C01 Physical Isolation & Venue Scoping | PASS | `symlinks=0, foreign_files=[]` |
 | C02 Clean LaTeX & BibTeX Compilation | PASS | `compiled=True, bib_warnings=0, rerun_warn=False` |
 | C03 Zero Undefined Citations/Refs/Hyperref Warnings | PASS | `undef_cites=0, undef_refs=0, hyperref_warn=0, ??=False` |
-| C04 Main Body <= 8 Pages | PASS | `main_body_end_page=8, total_pages=13` |
+| C04 Main Body <= 8 Pages | PASS | `main_body_end_page=8, total_pages=14` |
 | C05 Abundant Supplementary Appendix (>= 3 Pages) | PASS | `post_main_pages=5` |
 | C06 Exact MODEL: Title Convention | PASS | `MOIRAI: prefix verified` |
 | C07 6-Sentence Structured Abstract & Connectors | PASS | `sentences=6, connectors=True` |
@@ -53,7 +53,7 @@
 | C01 Physical Isolation & Venue Scoping | PASS | `symlinks=0, foreign_files=[]` |
 | C02 Clean LaTeX & BibTeX Compilation | PASS | `compiled=True, bib_warnings=0, rerun_warn=False` |
 | C03 Zero Undefined Citations/Refs/Hyperref Warnings | PASS | `undef_cites=0, undef_refs=0, hyperref_warn=0, ??=False` |
-| C04 Main Body <= 9 Pages | PASS | `main_body_end_page=9, total_pages=17` |
+| C04 Main Body <= 9 Pages | PASS | `main_body_end_page=9, total_pages=18` |
 | C05 Abundant Supplementary Appendix (>= 3 Pages) | PASS | `post_main_pages=8` |
 | C06 Exact MODEL: Title Convention | PASS | `MOIRAI: prefix verified` |
 | C07 6-Sentence Structured Abstract & Connectors | PASS | `sentences=6, connectors=True` |

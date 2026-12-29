@@ -1,20 +1,20 @@
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{5.2pt}
-\caption{\textbf{Controlled single-module ablation study on Claude-Sonnet-5.} Disabling any of the four modules degrades epistemic perspective isolation (EPLR $\downarrow$) and dramatic irony retention (DIR $\uparrow$) relative to the complete closed-loop \moirai{} architecture.}
+\setlength{\tabcolsep}{4.4pt}
+\caption{\textbf{Controlled single-module ablations on Claude-Sonnet-5} ($6$ bilingual scenarios: $3$ EN, $3$ ZH). \textbf{Bold}: best; \underline{underline}: runner-up.}
 \label{tab:ablation}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{ll cc}
+\begin{tabular}{l ccccc}
 \toprule
-\textbf{Variant} & \textbf{Configuration} & \textbf{EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ \\
+\textbf{Variant} & \textbf{Inst. CED} $\downarrow$ & \textbf{EPLR (\%)} $\downarrow$ & \textbf{DIR (\%)} $\uparrow$ & \textbf{Ctx. Jaccard} $\downarrow$ & \textbf{Avg. Calls} \\
 \midrule
-\textbf{\moirai{} (Full Model)} & Closed-Loop Architecture & \textbf{0.00} & \textbf{100.00} \\
+\textbf{\moirai{} (Full Model)} & \underline{6.38} & \textbf{0.00} & \textbf{100.00} & 0.0564 & 17.0 \\
 \midrule
-\quad w/o AESA & Flat Omniscient State & 27.78 & 50.00 \\
-\quad w/o OCRP & Frozen Plan ($K=1$) & \underline{5.55} & \underline{83.33} \\
-\quad w/o ESCC & Unmasked Top-$k$ BM25 & \underline{5.55} & \underline{83.33} \\
-\quad w/o DIVG & No Gate ($\Rmax=0$) & 16.67 & 66.67 \\
+\quad w/o AESA & 6.67 & 27.78 & 50.00 & \textbf{0.0441} & 8.0 \\
+\quad w/o OCRP & 9.80 & \underline{5.55} & \underline{83.33} & 0.0475 & 11.5 \\
+\quad w/o ESCC & \textbf{5.31} & \underline{5.55} & \underline{83.33} & 0.0634 & 15.5 \\
+\quad w/o DIVG & 10.94 & 16.67 & 66.67 & \underline{0.0468} & 8.0 \\
 \bottomrule
 \end{tabular}%
 }
