@@ -272,9 +272,8 @@ def audit_venue(venue: str, spec: dict[str, Any]) -> dict[str, Any]:
             "We present \\moirai{},",
             "At each chapter boundary,",
             "Prior to state commitment,",
-            "Evaluations on \\constory{}",
         )
-    )
+    ) and ("Experiments on \\constory{}" in abs_clean or "Evaluations on \\constory{}" in abs_clean)
     checks.append(("C06 Exact MODEL: Title Convention", "MOIRAI:" in (vdir / "main.tex").read_text(encoding="utf-8"), "MOIRAI: prefix verified"))
     checks.append(("C07 6-Sentence Structured Abstract & Connectors", sent_count == 6 and abs_connectors, f"sentences={sent_count}, connectors={abs_connectors}"))
 

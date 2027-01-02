@@ -536,14 +536,6 @@ def sync_all_venues() -> None:
                         r"\includegraphics[width=0.76\textwidth]{figures/fig4_sensitivity_and_pairwise.pdf}",
                         r"\includegraphics[width=0.90\textwidth]{figures/fig4_sensitivity_and_pairwise.pdf}",
                     )
-                    .replace(
-                        r"\subsection{Qualitative and Bilingual Showcase Verification}",
-                        r"\subsection{Qualitative Surgical Repair and Controlled Bilingual Stress-Test Analysis}",
-                    )
-                    .replace(
-                        r"\section{Conclusion}",
-                        r"\section{Conclusion and Future Directions for Long-Horizon Narrative Agents}",
-                    )
                 )
             (vdir / "sections" / sec_name).write_text(txt, encoding="utf-8")
             rendered_corpus.append(txt)
